@@ -1,0 +1,72 @@
+name: Test
+
+# Runs the offline test suite (no checkpoint download, no network, no GPU) on
+# every push and pull request. Weight-dependent tests don't exist in this
+# repo's suite; the golden-regression test (pytest marker `golden`) is
+# env-var-gated and self-skips without $BEAT_THIS_INFER_GOLDEN_AUDIO /
+# $BEAT_THIS_INFER_GOLDEN_REF, both of which pyproject.toml's default
+# addopts also excludes. Torch is heavy (~1.3GB across torch/nvidia wheels
+# for the CUDA-enabled PyPI build); `uv sync --extra dev` on a CI runner
+# downloads it fresh each run since no self-hosted cache is configured here.
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.10", "3.12"]
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v4
+        with:
+          enable-cache: true
+
+      - name: Set up Python ${{ matrix.python-version }}
+        run: uv python install ${{ matrix.python-version }}
+
+      - name: Install dependencies
+        run: uv sync --extra dev --python ${{ matrix.python-version }}
+
+      - name: Lint
+        run: uv run --python ${{ matrix.python-version }} ruff check .
+
+      - name: Run tests (golden test self-skips; no checkpoint in-repo)
+        run: uv run --python ${{ matrix.python-version }} pytest -q
+
+  build:
+    name: Wheel-from-sdist smoke test
+    needs: [test]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Build package (wheel-from-sdist smoke test)
+        run: |
+          python -m pip install --upgrade pip build
+          python -m build
+
+      - name: Confirm the wheel is non-empty and never bundles checkpoints
+        run: |
+          if unzip -l dist/*.whl | grep -q '\.ckpt$'; then
+            echo "::error::Wheel contains a .ckpt file -- checkpoints must never be bundled"
+            exit 1
+          fi
+          count=$(unzip -l dist/*.whl | grep -c '\.py$')
+          if [ "$count" -lt 5 ]; then
+            echo "::error::Wheel looks empty ($count .py files) -- check [tool.hatch.build.targets.wheel] packages"
+            exit 1
+          fi
+          echo "Verified: wheel has $count .py files and no .ckpt checkpoint file"

@@ -1,0 +1,115 @@
+beat-this-infer
+================
+
+1. Vendored inference code
+---------------------------
+   - Direct source: https://github.com/CPJKU/beat_this
+     (commit b95c8ab0c58c2d9fcfd40508ae8dffbc05ac4f5c), by Francesco Foscarin,
+     Jan Schlüter, and Gerhard Widmer, under that repo's own MIT LICENSE file.
+   - Paper: Foscarin, F., Schlüter, J., and Widmer, G., "Beat this! Accurate
+     beat tracking without DBN postprocessing," Proceedings of the 25th
+     International Society for Music Information Retrieval Conference
+     (ISMIR), 2024.
+   - What was vendored (package-relative import paths only, no other logic
+     changes unless noted): `beat_this/inference.py` ->
+     `src/beat_this_infer/inference.py` (checkpoint-shortname resolution
+     rewired to this package's own sha256-verified `.checkpoints`/`.download`
+     modules instead of upstream's direct
+     `torch.hub.load_state_dict_from_url` call; `Audio2Beats` now defaults to
+     `dbn=True`, see "Postprocessor default flip" below);
+     `beat_this/preprocessing.py` -> `src/beat_this_infer/preprocessing.py`
+     (verbatim, except `load_audio`'s third fallback branch that tried
+     `import madmom` is removed -- see "What was intentionally NOT vendored");
+     `beat_this/utils.py` -> `src/beat_this_infer/utils.py` (verbatim);
+     `beat_this/model/beat_tracker.py` ->
+     `src/beat_this_infer/model/beat_tracker.py` (verbatim, only import
+     paths changed); `beat_this/model/roformer.py` ->
+     `src/beat_this_infer/model/roformer.py` (verbatim); `beat_this/model/
+     postprocessor.py` -> `src/beat_this_infer/model/postprocessor.py`
+     (verbatim except the DBN import -- see "Postprocessor default flip").
+   - What was intentionally NOT vendored: upstream's training and CLI code
+     (`beat_this/dataset/{dataset,augment,mmnpz}.py`,
+     `beat_this/model/pl_module.py`, `beat_this/model/loss.py`,
+     `beat_this/cli.py`) -- not vendored at all, since this package is
+     inference-only;
+     `preprocessing.py::load_audio`'s third fallback branch, `import madmom`
+     followed by `madmom.io.load_audio_file` -- removed rather than
+     left as dead weight referencing a package this package deliberately
+     never installs (the first two fallback branches, torchaudio then
+     soundfile, are unaffected and cover the same cases); the real `madmom`
+     package's `DBNDownBeatTrackingProcessor` itself -- see "Postprocessor
+     default flip" below.
+
+   Postprocessor default flip
+   ---------------------------
+   `model/postprocessor.py::Postprocessor`'s `type="dbn"` path originally
+   imported `from madmom.features.downbeats import
+   DBNDownBeatTrackingProcessor`. This package replaces that import with its
+   own `beat_this_infer.bar_tracking.DBNDownBeatTrackingProcessor` -- a
+   native, numpy-only port (verified bit-identical against madmom-infer; see
+   that subpackage's own module docstrings and this repo's CLAUDE.md) with
+   no runtime dependency on the real madmom. On top of that substitution,
+   `Audio2Beats` and `BeatThisTracker`
+   both default to `dbn=True` here, where upstream defaults to `dbn=False`
+   (the "minimal" peak-picker) -- measured during development, the minimal
+   postprocessor over-triggers downbeats badly (40 downbeats for 80 beats on
+   a 64s track; 10 downbeats for 12 beats on a 6s clip), while routing the
+   same activations through the DBN produces a clean, correct bar structure.
+   `dbn=False` still selects the minimal postprocessor, unchanged from
+   upstream. The DBN input construction itself (`_postp_dbn_item`'s
+   `combined_act` formula) and every DBN hyperparameter
+   (`beats_per_bar=[3,4], min_bpm=55.0, max_bpm=215.0, fps=50,
+   transition_lambda=100`) are preserved exactly as upstream.
+
+2. This packaging (openmirlab modernization)
+----------------------------------------------
+   - Copyright: (c) 2026 Paul
+   - Description: modern uv/hatchling-managed `pyproject.toml` / `src/`
+     layout; an explicit-lifecycle `BeatThisTracker`
+     (load/infer/release/close/status/cache_info + context manager, same
+     shape as `rosvot-infer`'s `RosvotTranscriptionSession`); a
+     `beat_this_infer.bar_tracking` subpackage -- a self-contained,
+     numpy-only port of madmom's bar-tracking DBN (verified bit-identical to
+     `madmom-infer`), giving this package's default postprocessor no
+     runtime dependency on madmom or scipy; per-checkpoint-shortname sha256
+     verification on every download and every cache hit
+     (`checkpoints.py`/`download.py`).
+
+Third-Party Model Weights
+==========================
+
+This package downloads pretrained checkpoints at runtime from upstream's own
+Nextcloud share (`https://cloud.cp.jku.at/...`); it never bundles them. All
+checkpoints are released under the MIT license, same as the code. Upstream
+states this directly in its README: "The code and the published model weights
+are released under the MIT license. Note that some of the training files are
+fully copyrighted or under limited Creative Commons licenses, and it is up to
+the user to assess whether this may impact their use case." That training-data
+caveat is upstream's own and is reproduced here verbatim so a downstream user
+inherits the assessment rather than the assumption; it does not affect this
+package, which redistributes no weights and no training data. Two checkpoints were
+downloaded and sha256-verified directly during development of this package;
+the remaining upstream shortnames are recorded in
+`src/beat_this_infer/config/checkpoints.toml` with their real source URLs
+but an intentionally empty `sha256` (never invented) until each is fetched
+and hashed the same way -- `download.py` refuses to fetch any checkpoint
+whose sha256 is not recorded.
+
+   - `final0.ckpt` (default checkpoint -- trained on all data except GTZAN,
+     seed 0), sha256:
+     8c328b45f59d8dd3dff219253ff6a8d6482be57d0133a29140e2febbf8eb8331
+     (81058141 bytes)
+   - `small0.ckpt` (smallest model, seed 0), sha256:
+     6074be2c4d490c5f6101fcc374a1ec72ae93456e23bb6019783b849f5dc7d47b
+     (8451101 bytes)
+   - Both recorded 2026-09-10 from a direct download, verified automatically
+     by `download.py` on every fetch and every cache hit.
+
+Third-Party Dependencies
+=========================
+
+This package depends on PyTorch, torchaudio, NumPy, einops,
+rotary-embedding-torch, and soxr. See each project's own license for full
+terms. `scipy` is a dev-only dependency (used solely to cross-check
+`bar_tracking/hmm.py`'s hand-rolled sparse-matrix builder in
+`tests/test_make_sparse.py`) and is never installed at runtime.

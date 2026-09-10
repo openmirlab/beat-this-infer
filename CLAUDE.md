@@ -1,0 +1,74 @@
+# beat-this-infer -- CLAUDE.md
+
+Guidance for Claude Code (or any agent) working in this repository. Follows
+the [openmirlab org constitution](/home/worzpro/Desktop/dev/openmirlab/openmirlab-dev/plugins/openmirlab/CLAUDE.md).
+
+## What this is
+
+`beat_this_infer` is an inference-only wrapper around
+[CPJKU/beat_this](https://github.com/CPJKU/beat_this) (Foscarin, Schlüter,
+Widmer, ISMIR 2024) for beat/downbeat tracking. Public surface:
+`BeatThisTracker` (`session.py`, explicit lifecycle) and upstream's original
+stateless `Audio2Beats`/`File2Beats`/`Spect2Frames`/`File2File` classes
+(`inference.py`). See README.md for the full API, install, and scope.
+
+## Two facts a future agent must not re-derive
+
+1. **`bar_tracking/` is verified bit-identical to `madmom-infer`.** It is a
+   frozen, numpy-only port of madmom's bar-tracking DBN (Böck et al.) --
+   `hmm.py` (sparse-transition Viterbi core), `state_space.py` (beat/bar
+   state spaces and transition/observation models), `tracker.py`
+   (`BarTracker`, aliased as `DBNDownBeatTrackingProcessor`). Only import
+   lines differ from `madmom-infer`. **Do not "improve" or refactor this
+   logic** -- if a change here seems necessary, re-verify bit-identity
+   against `madmom-infer` before and after.
+2. **The DBN input formula (`Postprocessor._postp_dbn_item` in
+   `model/postprocessor.py`) is load-bearing and exact:**
+   ```python
+   prob = sigmoid(logits.double())
+   eps = 1e-5
+   prob = prob * (1 - eps) + eps / 2          # applied to beat_prob and downbeat_prob separately
+   combined_act = np.vstack((
+       np.maximum(beat_prob - downbeat_prob, eps / 2),
+       downbeat_prob,
+   )).T
+   ```
+   Do not simplify or re-derive this -- it is preserved exactly from
+   upstream and the whole DBN path depends on it. `tests/test_postprocessor.py`
+   pins it on the array, not by reading the source.
+
+## The default flip: DBN, not "minimal"
+
+Unlike upstream (`dbn=False` by default), both `Audio2Beats` and
+`BeatThisTracker` default to `dbn=True` here -- routing activations through
+the native `bar_tracking` DBN instead of the "minimal" peak-picker. This is
+the package's whole reason to exist: measured during development, "minimal"
+over-triggers downbeats badly (40 downbeats for 80 beats on a 64s track).
+`dbn=False` still selects "minimal", unchanged from upstream.
+
+## Testing
+
+```bash
+uv sync --extra dev
+uv run pytest -q          # offline; excludes network/weights/golden by default
+uv run ruff check .
+```
+
+- **Always-run** (no checkpoint, no network): `test_import.py` (subprocess-
+  isolated madmom/scipy absence check), `test_make_sparse.py` (numpy CSR
+  builder vs real scipy -- scipy is dev-only), `test_bar_tracking.py`
+  (synthetic activations through `BarTracker`), `test_session_contract.py`
+  (`BeatThisTracker` lifecycle with a call-counting model double),
+  `test_postprocessor.py` (the DBN input formula above, checked on the
+  array).
+- **Opt-in** (`@pytest.mark.golden`, env-var gated, self-skips): `test_golden.py`
+  -- real inference vs a recorded reference, via `$BEAT_THIS_INFER_GOLDEN_AUDIO`
+  / `$BEAT_THIS_INFER_GOLDEN_REF`. Does not install upstream `beat_this`.
+
+## Packaging
+
+Build backend: hatchling. Version is single-sourced in
+`src/beat_this_infer/__about__.py` -- don't hand-edit a version literal in
+`pyproject.toml` or `__init__.py` directly. Weights are never bundled or
+git-tracked; see NOTICE for the checkpoint sha256 table and README's
+"Checkpoints" section for the cache/override contract.

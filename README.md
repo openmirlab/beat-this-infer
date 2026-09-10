@@ -1,0 +1,206 @@
+# beat-this-infer
+
+**Inference-only beat/downbeat tracker with a native (non-madmom) DBN postprocessor**
+
+[![Code license: MIT](https://img.shields.io/badge/code%20license-MIT-yellow.svg)](LICENSE)
+[![Python 3.10+](https://img.shields.io/badge/python-3.10+-blue.svg)](https://www.python.org/downloads/)
+[![PyTorch 2+](https://img.shields.io/badge/PyTorch-2+-ee4c2c.svg)](https://pytorch.org/)
+
+## Why This Exists
+
+[Beat This!](https://github.com/CPJKU/beat_this) (Foscarin, Schlüter, and
+Widmer, ISMIR 2024) is a transformer that predicts frame-level beat and
+downbeat probabilities directly from audio, with no recurrent or
+convolutional tempo model needed to get accurate results. The paper's title
+is a pun on its headline finding: the model is accurate enough that it beats
+the traditional DBN (dynamic Bayesian network) postprocessing step most beat
+trackers rely on -- upstream's own default postprocessor is therefore a
+simple "minimal" peak-picker, with the DBN available only as an opt-in
+(`dbn=True`) that imports the real `madmom` package.
+
+`beat-this-infer` reprovides the inference path as a modern,
+`uv`/hatchling-managed package -- and flips that one default. Measured
+during development, the "minimal" peak-picker over-triggers downbeats
+badly (40 downbeats detected for 80 actual beats on a 64s track; 10
+downbeats for 12 beats on a 6s clip) whenever the raw downbeat activations
+are the least bit noisy, while routing the exact same activations through
+the DBN yields a clean, correct bar structure. So here, `dbn=True` is the
+default -- the accurate beat detector, with the postprocessor that actually
+produces usable bar positions.
+
+## Native DBN bar-tracking, not a madmom dependency
+
+Making the DBN the default meant this package could not add a runtime
+dependency on the real `madmom` -- an old, hard-to-install Cython package
+that most modern inference environments don't carry. Instead,
+`beat_this_infer.bar_tracking` is a self-contained, **numpy-only** port of
+madmom's bar-tracking DBN (Böck et al.), verified bit-identical to
+`madmom-infer`'s own numpy reimplementation. It even avoids `scipy.sparse`
+for its transition-matrix construction (see
+`bar_tracking/hmm.py::TransitionModel.make_sparse`'s hand-rolled CSR
+builder, pinned against real scipy in `tests/test_make_sparse.py`, which
+stays a dev-only dependency). `import beat_this_infer` never pulls in
+`madmom` or `scipy` -- see `tests/test_import.py`.
+
+### Explicit lifecycle
+
+```python
+from beat_this_infer import BeatThisTracker
+
+with BeatThisTracker(checkpoint="final0", device="auto") as tracker:
+    beats, downbeats = tracker.infer_file("path/to/audio.wav")
+```
+
+Same `load()/infer()/release()/close()/status/cache_info()` + context-manager
+surface as
+[`rosvot-infer`](https://github.com/openmirlab/rosvot-infer)'s
+`RosvotTranscriptionSession`, so a phonon provider can wrap this package the
+same way it wraps the other openmirlab `*-infer` packages. `infer()`/
+`infer_file()` return `(beats, downbeats)`, each an array of times in
+seconds; pass `dbn=False` to select upstream's original "minimal"
+peak-picker instead.
+
+## Quick Start
+
+```python
+from beat_this_infer import File2Beats
+
+file2beats = File2Beats(checkpoint_path="final0", device="cpu", dbn=True)
+beats, downbeats = file2beats("path/to/audio.wav")
+print(f"{len(beats)} beats, {len(downbeats)} downbeats")
+```
+
+```python
+from beat_this_infer import File2File
+
+File2File()("path/to/audio.wav", "path/to/audio.beats")
+```
+
+`File2Beats`/`File2File`/`Audio2Beats`/`Audio2Frames`/`Spect2Frames` are
+upstream's original stateless classes (`checkpoint_path`/`device` resolved
+per call, no persistent lifecycle) -- use `BeatThisTracker` instead when a
+long-lived process should load the model once and run `infer()` many times.
+
+## Device support
+
+`device` accepts `None`/`"auto"` (CUDA if available, else CPU), `"cpu"`,
+`"cuda"`, `"cuda:N"`, or `"mps"`; a malformed or explicitly requested but
+unavailable device raises immediately (`RuntimeError`/`ValueError`) rather
+than silently falling back or failing deep inside the first forward pass --
+see `src/beat_this_infer/devices.py`. The test suite (offline, no
+checkpoint) exercises this resolution logic on CPU; CUDA/MPS wiring is
+code-complete but not exercised in this environment.
+
+## Checkpoints
+
+Checkpoints are fetched from upstream's own Nextcloud share (see upstream's
+README "Available models" section) and never bundled with this package.
+Every download, and every cache hit, is sha256-verified against a pinned
+hash (`checkpoints.py`/`download.py` share one resolver for "where is
+checkpoint X" -- `cache_info()` and the loader never diverge on this).
+
+```python
+from beat_this_infer import ensure_checkpoint
+
+path = ensure_checkpoint("final0")  # downloads + verifies if not cached
+```
+
+Cached at `~/.cache/beat-this-infer/` by default -- override with a
+constructor `cache_dir=` argument or `$BEAT_THIS_INFER_CACHE`;
+`$BEAT_THIS_INFER_WEIGHTS` points at a literal checkpoint file and bypasses
+shortname resolution, the cache directory, and the network entirely.
+`final0` (the default) and `small0` have real, verified sha256 values
+recorded in `src/beat_this_infer/config/checkpoints.toml`; the remaining
+upstream shortnames are recorded with real source URLs but an intentionally
+empty sha256 until each is fetched and hashed the same way -- `download.py`
+refuses to fetch an unverifiable checkpoint. See NOTICE for the full table.
+
+## Scope
+
+**In scope**
+
+- Loading a pretrained Beat This! checkpoint and running beat/downbeat
+  tracking on an audio buffer or file
+- A native, numpy-only DBN bar-tracking postprocessor as the default,
+  with upstream's original "minimal" peak-picker still selectable
+- Explicit `BeatThisTracker` lifecycle and upstream's original stateless
+  inference classes
+- Checkpoint download and caching, sha256-verified
+
+**Out of scope, forever**
+
+- Training or fine-tuning -- that lives upstream only, in `CPJKU/beat_this`
+- Changing model architecture or pretrained weights -- this package
+  preserves the original research unmodified
+- Bundling checkpoints in git
+
+## Architecture (module layout)
+
+```
+src/beat_this_infer/
+  __init__.py           -- Public API exports
+  session.py             -- BeatThisTracker (explicit lifecycle)
+  inference.py            -- Spect2Frames/Audio2Frames/Audio2Beats/File2Beats/File2File
+  preprocessing.py         -- Audio loading, log-mel spectrogram
+  devices.py                -- device string resolution (cpu/cuda/cuda:N/mps)
+  checkpoints.py              -- checkpoint metadata + cache-path resolver (config/checkpoints.toml)
+  download.py                  -- sha256-verified checkpoint downloader
+  utils.py                      -- beat numbering, .beats TSV I/O, state-dict key rewriting
+  model/
+    beat_tracker.py               -- BeatThis (the roformer-based tracker model)
+    roformer.py                    -- rotary-position-embedding transformer blocks
+    postprocessor.py                -- Postprocessor: "minimal" peak-picker + DBN decoding
+  bar_tracking/
+    tracker.py                      -- BarTracker / DBNDownBeatTrackingProcessor
+    state_space.py                   -- beat/bar state spaces, transition/observation models
+    hmm.py                            -- sparse-transition Viterbi HMM core
+  config/
+    checkpoints.toml                  -- artifact URLs/hashes
+```
+
+## Development
+
+```bash
+uv sync --extra dev
+uv run pytest -q          # offline; excludes network/weights/golden by default
+uv run ruff check .
+uv build
+```
+
+Golden regression test (opt-in, needs a real checkpoint + a reference `.npz`):
+
+```bash
+export BEAT_THIS_INFER_GOLDEN_AUDIO=/path/to/audio.wav
+export BEAT_THIS_INFER_GOLDEN_REF=/path/to/reference.npz
+uv run pytest -q -m golden
+```
+
+Package version is single-sourced in `src/beat_this_infer/__about__.py` --
+don't hand-edit a version literal in `pyproject.toml` or `__init__.py`
+directly. See [CLAUDE.md](CLAUDE.md) for the full test-layer breakdown and
+the two facts (bar-tracking bit-identity, DBN input formula) a future agent
+must not re-derive.
+
+## License
+
+MIT License -- see [LICENSE](LICENSE) for details. See [NOTICE](NOTICE) for
+the full vendoring breakdown, checkpoint provenance and sha256 table, and
+third-party dependency list.
+
+## Acknowledgments
+
+- **[CPJKU/beat_this](https://github.com/CPJKU/beat_this)** by Francesco
+  Foscarin, Jan Schlüter, and Gerhard Widmer -- the model architecture,
+  training code, and pretrained weights this package wraps.
+- Foscarin, F., Schlüter, J., and Widmer, G., "Beat this! Accurate beat
+  tracking without DBN postprocessing," Proceedings of the 25th
+  International Society for Music Information Retrieval Conference (ISMIR),
+  2024.
+- Böck, S., Krebs, F., and Widmer, G., "Joint Beat and Downbeat Tracking
+  with Recurrent Neural Networks," ISMIR 2016 -- the bar-tracking DBN this
+  package's `bar_tracking` subpackage reimplements without madmom.
+
+## Support
+
+For issues and questions:
+- **GitHub Issues**: [github.com/openmirlab/beat-this-infer/issues](https://github.com/openmirlab/beat-this-infer/issues)

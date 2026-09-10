@@ -1,0 +1,82 @@
+[project]
+name = "beat-this-infer"
+dynamic = ["version"]
+description = "Beat This! transformer beat/downbeat tracker, inference-only, with a native (non-madmom) DBN postprocessor"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [
+    { name = "Francesco Foscarin", email = "francesco.foscarin@jku.at" },
+    { name = "Jan Schlüter", email = "jan.schlueter@jku.at" },
+]
+maintainers = [
+    { name = "Paul", email = "bernie40916@gmail.com" },
+]
+keywords = ["audio", "music", "beat-tracking", "downbeat", "mir", "pytorch", "inference"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "Intended Audience :: Science/Research",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Multimedia :: Sound/Audio :: Analysis",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
+dependencies = [
+    "numpy>=1.20",
+    "torch>=2",
+    "torchaudio",
+    "einops",
+    "rotary-embedding-torch",
+    "soxr",
+    # Upstream leaves audio decoding to torchaudio with madmom as a third fallback. This
+    # package removes the madmom branch, and modern torchaudio delegates decoding to
+    # TorchCodec (an extra install) rather than shipping a backend of its own -- so with
+    # upstream's dependency set alone `load_audio` raises on every file. soundfile is the
+    # floor this package therefore has to own, not an optional accelerator.
+    "soundfile",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.3",
+    "ruff>=0.6",
+    "scipy>=1.10",
+]
+
+[project.urls]
+Homepage = "https://github.com/openmirlab/beat-this-infer"
+Repository = "https://github.com/openmirlab/beat-this-infer"
+Upstream = "https://github.com/CPJKU/beat_this"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.version]
+path = "src/beat_this_infer/__about__.py"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/beat_this_infer"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "W"]
+ignore = ["E501"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+python_files = ["test_*.py"]
+markers = [
+    "network: hits real network endpoints (deselected by default, run with -m network)",
+    "weights: requires a real checkpoint (auto-downloaded or via BEAT_THIS_INFER_WEIGHTS); deselected by default, run with -m weights",
+    "golden: requires a reference output fixture pointed to by an env var; deselected by default, run with -m golden",
+]
+addopts = "-m \"not network and not weights and not golden\""
