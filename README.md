@@ -54,8 +54,8 @@ with BeatThisTracker(checkpoint="final0", device="auto") as tracker:
 Same `load()/infer()/release()/close()/status/cache_info()` + context-manager
 surface as
 [`rosvot-infer`](https://github.com/openmirlab/rosvot-infer)'s
-`RosvotTranscriptionSession`, so a phonon provider can wrap this package the
-same way it wraps the other openmirlab `*-infer` packages. `infer()`/
+`RosvotTranscriptionSession`, so any serving layer that has to load lazily
+and hand memory back on demand can drive it without reaching inside. `infer()`/
 `infer_file()` return `(beats, downbeats)`, each an array of times in
 seconds; pass `dbn=False` to select upstream's original "minimal"
 peak-picker instead.

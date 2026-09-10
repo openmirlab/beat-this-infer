@@ -3,10 +3,12 @@
 Same `load()/infer()/release()/close()/status/cache_info()` + context-manager
 surface as `rosvot_infer.clean_api.RosvotTranscriptionSession` (states
 `new`/`loading`/`ready`/`failed`/`released`/`closed`, a failed `load()`
-stays visibly `failed`, `close()` is idempotent and terminal), so a Phonon
-provider can wrap this package the same way it wraps the other openmirlab
-`*-infer` packages. Named `BeatThisTracker` (not `BeatThisSession`) because
-the Phonon provider that will wrap this package owns that name. `infer()`
+stays visibly `failed`, `close()` is idempotent and terminal), so any host
+that manages model residency -- a serving layer that must load lazily and
+release on demand, for instance -- can drive it without reaching inside.
+Named `BeatThisTracker` rather than the more obvious `BeatThisSession` to
+leave that name free for a wrapper: a host's own session type usually wants
+it. `infer()`
 returns `(beats, downbeats)` as arrays of times in seconds -- call
 `beat_this_infer.utils.save_beat_tsv` on the result if a `.beats` file is
 wanted.
