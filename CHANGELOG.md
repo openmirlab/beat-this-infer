@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Removed
+- MPS device support (org decision 2026-09-14). `device="mps"` now raises
+  `ValueError` unconditionally -- Apple MLX/MPS backends are permanently
+  out of scope for this project (org canon art. 4b) -- rather than
+  resolving when `torch.backends.mps.is_available()` is true. This is a
+  breaking change relative to the `0.1.0` release, which documented and
+  supported `device="mps"`; `beat-this-infer` has never been published to
+  PyPI, so no released artifact on PyPI is affected.
+
 ### Fixed
 - Closed the checkpoint-catalog integrity gap flagged by the org phonon-readiness
   audit: all 39 previously-unhashed checkpoint shortnames in

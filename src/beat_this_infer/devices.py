@@ -20,8 +20,10 @@ def resolve_device(device):
     """Turn None or the "auto" sentinel into a concrete torch.device.
 
     None or ``"auto"`` select CUDA if available, else CPU. Explicit choices
-    must be available ``cpu``, ``cuda``, ``cuda:N``, or ``mps`` devices;
-    none are silently downgraded.
+    must be available ``cpu``, ``cuda``, or ``cuda:N`` devices; none are
+    silently downgraded. ``"mps"`` is rejected outright -- Apple MLX/MPS
+    backends are permanently out of scope for this project (org canon art.
+    4b) -- regardless of actual MPS availability.
     """
     if device is None or device == "auto":
         return torch.device("cuda" if torch.cuda.is_available() else "cpu")
@@ -30,18 +32,20 @@ def resolve_device(device):
     if device == "cpu":
         return torch.device("cpu")
     if not isinstance(device, str):
-        raise ValueError("device must be None, 'auto', 'cpu', 'cuda', 'cuda:N', or 'mps'")
-    if device == "mps":
-        mps = getattr(torch.backends, "mps", None)
-        if mps is None or not mps.is_available():
-            raise RuntimeError("MPS was explicitly requested but is not available")
-        return torch.device("mps")
+        raise ValueError("device must be None, 'auto', 'cpu', 'cuda', or 'cuda:N'")
+    if device == "mps" or device.startswith("mps:"):
+        raise ValueError(
+            "Device 'mps' is not supported by beat-this-infer. Apple "
+            "MLX/MPS backends are permanently out of scope for this "
+            "project (org canon art. 4b). Supported devices: 'auto', "
+            "'cpu', 'cuda', or 'cuda:N'."
+        )
     if device == "cuda":
         if not torch.cuda.is_available():
             raise RuntimeError("CUDA was explicitly requested but is not available")
         return torch.device("cuda")
     if not device.startswith("cuda:"):
-        raise ValueError("device must be None, 'auto', 'cpu', 'cuda', 'cuda:N', or 'mps'")
+        raise ValueError("device must be None, 'auto', 'cpu', 'cuda', or 'cuda:N'")
     index_text = device[5:]
     if not index_text.isdigit():
         raise ValueError("CUDA device index must be a non-negative integer")

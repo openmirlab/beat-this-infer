@@ -84,12 +84,14 @@ long-lived process should load the model once and run `infer()` many times.
 ## Device support
 
 `device` accepts `None`/`"auto"` (CUDA if available, else CPU), `"cpu"`,
-`"cuda"`, `"cuda:N"`, or `"mps"`; a malformed or explicitly requested but
+`"cuda"`, or `"cuda:N"`; a malformed or explicitly requested but
 unavailable device raises immediately (`RuntimeError`/`ValueError`) rather
 than silently falling back or failing deep inside the first forward pass --
-see `src/beat_this_infer/devices.py`. The test suite (offline, no
-checkpoint) exercises this resolution logic on CPU; CUDA/MPS wiring is
-code-complete but not exercised in this environment.
+see `src/beat_this_infer/devices.py`. `"mps"` is rejected outright with a
+`ValueError` -- Apple MLX/MPS backends are permanently out of scope for
+this project (org canon art. 4b). The test suite (offline, no checkpoint)
+exercises this resolution logic on CPU; CUDA wiring is code-complete but
+not exercised in this environment.
 
 ## Checkpoints
 
@@ -145,7 +147,7 @@ src/beat_this_infer/
   session.py             -- BeatThisTracker (explicit lifecycle)
   inference.py            -- Spect2Frames/Audio2Frames/Audio2Beats/File2Beats/File2File
   preprocessing.py         -- Audio loading, log-mel spectrogram
-  devices.py                -- device string resolution (cpu/cuda/cuda:N/mps)
+  devices.py                -- device string resolution (cpu/cuda/cuda:N/auto)
   checkpoints.py              -- checkpoint metadata + cache-path resolver (config/checkpoints.toml)
   download.py                  -- sha256-verified checkpoint downloader
   utils.py                      -- beat numbering, .beats TSV I/O, state-dict key rewriting
