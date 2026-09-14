@@ -62,15 +62,22 @@ uv run ruff check .
   (synthetic activations through `BarTracker`), `test_session_contract.py`
   (`BeatThisTracker` lifecycle with a call-counting model double),
   `test_postprocessor.py` (the DBN input formula above, checked on the
-  array).
+  array), `test_checkpoints.py` (every catalog artifact has a real,
+  64-lowercase-hex sha256 or an explicit `integrity = "unavailable"`
+  marker; `ChecksumMismatchError` behavior, including on a corrupted cache
+  hit).
 - **Opt-in** (`@pytest.mark.golden`, env-var gated, self-skips): `test_golden.py`
   -- real inference vs a recorded reference, via `$BEAT_THIS_INFER_GOLDEN_AUDIO`
   / `$BEAT_THIS_INFER_GOLDEN_REF`. Does not install upstream `beat_this`.
+- **Opt-in** (`@pytest.mark.network`): `test_checkpoints.py`'s liveness
+  check -- HEADs every catalog artifact's real Nextcloud `source` URL.
 
 ## Packaging
 
 Build backend: hatchling. Version is single-sourced in
 `src/beat_this_infer/__about__.py` -- don't hand-edit a version literal in
 `pyproject.toml` or `__init__.py` directly. Weights are never bundled or
-git-tracked; see NOTICE for the checkpoint sha256 table and README's
-"Checkpoints" section for the cache/override contract.
+git-tracked; `src/beat_this_infer/config/checkpoints.toml` is the single
+source of truth for the checkpoint sha256/size table (NOTICE points at it
+rather than duplicating it) -- see README's "Checkpoints" section for the
+cache/override contract.

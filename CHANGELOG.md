@@ -7,6 +7,32 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+- Closed the checkpoint-catalog integrity gap flagged by the org phonon-readiness
+  audit: all 39 previously-unhashed checkpoint shortnames in
+  `src/beat_this_infer/config/checkpoints.toml` (the audit's brief said 22; the
+  catalog actually had 39 -- `final1`, `final2`, `small1`, `small2`,
+  `single_final0/1/2`, `fold0`-`fold7`, `hung0/1/2`,
+  `single_notempoaug0/1/2`, `single_nosumhead0/1/2`, `single_nomaskaug0/1/2`,
+  `single_nopartialt0/1/2`, `single_noshifttol0/1/2`, `single_nopitchaug0/1/2`,
+  `single_noshifttolnoweights0/1/2`) now have a real sha256 and byte size,
+  bringing the total to 41 of 41 verified. Each was downloaded directly from
+  upstream's Nextcloud share, sha256-hashed over the actual bytes, and
+  cross-checked against the `oc-checksum: SHA1:...` header Nextcloud's own
+  server reports for that file -- a second, host-asserted source confirming
+  the downloaded bytes match what the host believes it served. All 39 SHA1
+  cross-checks matched; no mismatches were found. JKU Nextcloud is upstream's
+  sole official distribution point, so no second independent host mirror
+  exists to check against -- documented as such rather than treated as a gap.
+- Added `tests/test_checkpoints.py`: every catalog artifact must have a real
+  64-lowercase-hex sha256 (or an explicit `integrity = "unavailable"` marker,
+  the contract's escape hatch for a genuinely unreachable checkpoint --
+  unused this pass, all 39 were reachable), `ChecksumMismatchError` on a bad
+  hash, a test proving a corrupted cache hit is re-verified and redownloaded
+  rather than trusted (confirming `download.py`'s existing behavior, not new
+  code), and an opt-in `@pytest.mark.network` liveness check against every
+  artifact's real source URL.
+
 ## [0.1.0] - 2026-09-10
 
 ### Verified against upstream

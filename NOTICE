@@ -87,23 +87,20 @@ fully copyrighted or under limited Creative Commons licenses, and it is up to
 the user to assess whether this may impact their use case." That training-data
 caveat is upstream's own and is reproduced here verbatim so a downstream user
 inherits the assessment rather than the assumption; it does not affect this
-package, which redistributes no weights and no training data. Two checkpoints were
-downloaded and sha256-verified directly during development of this package;
-the remaining upstream shortnames are recorded in
-`src/beat_this_infer/config/checkpoints.toml` with their real source URLs
-but an intentionally empty `sha256` (never invented) until each is fetched
-and hashed the same way -- `download.py` refuses to fetch any checkpoint
-whose sha256 is not recorded.
-
-   - `final0.ckpt` (default checkpoint -- trained on all data except GTZAN,
-     seed 0), sha256:
-     8c328b45f59d8dd3dff219253ff6a8d6482be57d0133a29140e2febbf8eb8331
-     (81058141 bytes)
-   - `small0.ckpt` (smallest model, seed 0), sha256:
-     6074be2c4d490c5f6101fcc374a1ec72ae93456e23bb6019783b849f5dc7d47b
-     (8451101 bytes)
-   - Both recorded 2026-09-10 from a direct download, verified automatically
-     by `download.py` on every fetch and every cache hit.
+package, which redistributes no weights and no training data. As of
+2026-09-14, all upstream checkpoint shortnames recorded in
+`src/beat_this_infer/config/checkpoints.toml` have a real, verified sha256
+and byte size -- each obtained by downloading the file directly from
+upstream's Nextcloud share and computing sha256 over the actual bytes, then
+cross-checked against the `oc-checksum: SHA1:...` header Nextcloud's own
+server reports for that same file (a second, host-asserted source
+corroborating the downloaded bytes; JKU Nextcloud is the sole official
+distribution point for these weights, so no second independent host mirror
+exists to check against). `download.py` refuses to fetch any checkpoint
+whose sha256 is not recorded; every fetch and every cache hit is
+sha256-verified. The full per-checkpoint sha256/size table is not
+duplicated here -- see `src/beat_this_infer/config/checkpoints.toml`,
+the single source of truth for it.
 
 Third-Party Dependencies
 =========================

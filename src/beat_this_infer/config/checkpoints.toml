@@ -3,13 +3,17 @@ version = 1
 
 # Every entry below resolves to one file at
 # `{CHECKPOINT_URL}/{name}.ckpt` on upstream's Nextcloud share (see
-# beat_this_infer/download.py). Two checkpoints (the default `final0`
-# and the smallest `small0`) were downloaded and hashed directly (2026-09-10)
-# to obtain real sha256 values. The remaining checkpoint names are real,
-# verified-selectable upstream shortnames (from upstream's README "Available
-# models" section) but their sha256 was intentionally NOT invented -- each
-# is left empty with a TODO; download.py refuses to fetch a checkpoint whose
-# sha256 is not recorded here. See CHANGELOG.md.
+# beat_this_infer/download.py). `final0` and `small0` were downloaded and
+# hashed directly on 2026-09-10; the remaining 39 checkpoint names (real,
+# verified-selectable upstream shortnames from upstream's README "Available
+# models" section) were downloaded and hashed directly on 2026-09-14,
+# closing the org phonon-readiness audit's checkpoint-catalog gap. Every
+# sha256 below was computed from an actual downloaded file, never invented,
+# and cross-checked against the `oc-checksum: SHA1:...` header Nextcloud's
+# own server reports for that file (JKU Nextcloud is upstream's sole
+# official distribution point -- no second independent host mirror exists).
+# download.py refuses to fetch a checkpoint whose sha256 is not recorded
+# here. See CHANGELOG.md.
 
 [models.final0]
 license = "MIT"
@@ -28,27 +32,27 @@ size = 81058141
 license = "MIT"
 provenance = "CPJKU/beat_this official checkpoint release"
 source_revision = "CPJKU/beat_this@b95c8ab0c58c2d9fcfd40508ae8dffbc05ac4f5c"
-updated_at = ""  # TODO: unset until sha256 is recorded
+updated_at = "2026-09-14"
 
 [[models.final1.artifacts]]
 kind = "checkpoint"
 name = "final1.ckpt"
 source = "https://cloud.cp.jku.at/public.php/dav/files/7ik4RrBKTS273gp/final1.ckpt"
-sha256 = ""  # TODO: not yet obtained -- do not invent, see CHANGELOG.md
-size = 0  # TODO: unknown until downloaded
+sha256 = "365b553f43750717c907f32fbc42910f3b264d616654583df6e44472c93ead80"
+size = 81058141
 
 [models.final2]
 license = "MIT"
 provenance = "CPJKU/beat_this official checkpoint release"
 source_revision = "CPJKU/beat_this@b95c8ab0c58c2d9fcfd40508ae8dffbc05ac4f5c"
-updated_at = ""  # TODO: unset until sha256 is recorded
+updated_at = "2026-09-14"
 
 [[models.final2.artifacts]]
 kind = "checkpoint"
 name = "final2.ckpt"
 source = "https://cloud.cp.jku.at/public.php/dav/files/7ik4RrBKTS273gp/final2.ckpt"
-sha256 = ""  # TODO: not yet obtained -- do not invent, see CHANGELOG.md
-size = 0  # TODO: unknown until downloaded
+sha256 = "8f810c0a44d3a979b0372b00fa61b4e3f83a8f2a6d963c7791b9d4852cdd1abc"
+size = 81058141
 
 [models.small0]
 license = "MIT"
@@ -67,480 +71,480 @@ size = 8451101
 license = "MIT"
 provenance = "CPJKU/beat_this official checkpoint release"
 source_revision = "CPJKU/beat_this@b95c8ab0c58c2d9fcfd40508ae8dffbc05ac4f5c"
-updated_at = ""  # TODO: unset until sha256 is recorded
+updated_at = "2026-09-14"
 
 [[models.small1.artifacts]]
 kind = "checkpoint"
 name = "small1.ckpt"
 source = "https://cloud.cp.jku.at/public.php/dav/files/7ik4RrBKTS273gp/small1.ckpt"
-sha256 = ""  # TODO: not yet obtained -- do not invent, see CHANGELOG.md
-size = 0  # TODO: unknown until downloaded
+sha256 = "edb4830efe6b93aed7266be5d7853242bada0b482614891c00e1ddc103f85360"
+size = 8451101
 
 [models.small2]
 license = "MIT"
 provenance = "CPJKU/beat_this official checkpoint release"
 source_revision = "CPJKU/beat_this@b95c8ab0c58c2d9fcfd40508ae8dffbc05ac4f5c"
-updated_at = ""  # TODO: unset until sha256 is recorded
+updated_at = "2026-09-14"
 
 [[models.small2.artifacts]]
 kind = "checkpoint"
 name = "small2.ckpt"
 source = "https://cloud.cp.jku.at/public.php/dav/files/7ik4RrBKTS273gp/small2.ckpt"
-sha256 = ""  # TODO: not yet obtained -- do not invent, see CHANGELOG.md
-size = 0  # TODO: unknown until downloaded
+sha256 = "abc862c501dd8df5ba8ed91f3b8dbcadcb37d3a0737ea2a4e021683f1c23875e"
+size = 8451101
 
 [models.single_final0]
 license = "MIT"
 provenance = "CPJKU/beat_this official checkpoint release"
 source_revision = "CPJKU/beat_this@b95c8ab0c58c2d9fcfd40508ae8dffbc05ac4f5c"
-updated_at = ""  # TODO: unset until sha256 is recorded
+updated_at = "2026-09-14"
 
 [[models.single_final0.artifacts]]
 kind = "checkpoint"
 name = "single_final0.ckpt"
 source = "https://cloud.cp.jku.at/public.php/dav/files/7ik4RrBKTS273gp/single_final0.ckpt"
-sha256 = ""  # TODO: not yet obtained -- do not invent, see CHANGELOG.md
-size = 0  # TODO: unknown until downloaded
+sha256 = "38b96e499575734e71f66fa27538ecc5a24f057bdd67e5228b4efff219ac95dc"
+size = 81065078
 
 [models.single_final1]
 license = "MIT"
 provenance = "CPJKU/beat_this official checkpoint release"
 source_revision = "CPJKU/beat_this@b95c8ab0c58c2d9fcfd40508ae8dffbc05ac4f5c"
-updated_at = ""  # TODO: unset until sha256 is recorded
+updated_at = "2026-09-14"
 
 [[models.single_final1.artifacts]]
 kind = "checkpoint"
 name = "single_final1.ckpt"
 source = "https://cloud.cp.jku.at/public.php/dav/files/7ik4RrBKTS273gp/single_final1.ckpt"
-sha256 = ""  # TODO: not yet obtained -- do not invent, see CHANGELOG.md
-size = 0  # TODO: unknown until downloaded
+sha256 = "c993fbde5662a9b9a488b4a179ed1ef644854e50672e7bafb2061683c988a52b"
+size = 81065078
 
 [models.single_final2]
 license = "MIT"
 provenance = "CPJKU/beat_this official checkpoint release"
 source_revision = "CPJKU/beat_this@b95c8ab0c58c2d9fcfd40508ae8dffbc05ac4f5c"
-updated_at = ""  # TODO: unset until sha256 is recorded
+updated_at = "2026-09-14"
 
 [[models.single_final2.artifacts]]
 kind = "checkpoint"
 name = "single_final2.ckpt"
 source = "https://cloud.cp.jku.at/public.php/dav/files/7ik4RrBKTS273gp/single_final2.ckpt"
-sha256 = ""  # TODO: not yet obtained -- do not invent, see CHANGELOG.md
-size = 0  # TODO: unknown until downloaded
+sha256 = "93ec3ca211fe5ddcbf013772daa506066e43f7365b79e24c599d23ca903bab7e"
+size = 81065078
 
 [models.fold0]
 license = "MIT"
 provenance = "CPJKU/beat_this official checkpoint release"
 source_revision = "CPJKU/beat_this@b95c8ab0c58c2d9fcfd40508ae8dffbc05ac4f5c"
-updated_at = ""  # TODO: unset until sha256 is recorded
+updated_at = "2026-09-14"
 
 [[models.fold0.artifacts]]
 kind = "checkpoint"
 name = "fold0.ckpt"
 source = "https://cloud.cp.jku.at/public.php/dav/files/7ik4RrBKTS273gp/fold0.ckpt"
-sha256 = ""  # TODO: not yet obtained -- do not invent, see CHANGELOG.md
-size = 0  # TODO: unknown until downloaded
+sha256 = "f5c6b6726179e20710e4be6a0fba4018f6cbc89f32f9c0dfd15072cb047578ad"
+size = 81054590
 
 [models.fold1]
 license = "MIT"
 provenance = "CPJKU/beat_this official checkpoint release"
 source_revision = "CPJKU/beat_this@b95c8ab0c58c2d9fcfd40508ae8dffbc05ac4f5c"
-updated_at = ""  # TODO: unset until sha256 is recorded
+updated_at = "2026-09-14"
 
 [[models.fold1.artifacts]]
 kind = "checkpoint"
 name = "fold1.ckpt"
 source = "https://cloud.cp.jku.at/public.php/dav/files/7ik4RrBKTS273gp/fold1.ckpt"
-sha256 = ""  # TODO: not yet obtained -- do not invent, see CHANGELOG.md
-size = 0  # TODO: unknown until downloaded
+sha256 = "617b5b9641cefa585c975c97ac4e7fb9c00165ec9827303e8a88fdbd5ff3b71f"
+size = 81054590
 
 [models.fold2]
 license = "MIT"
 provenance = "CPJKU/beat_this official checkpoint release"
 source_revision = "CPJKU/beat_this@b95c8ab0c58c2d9fcfd40508ae8dffbc05ac4f5c"
-updated_at = ""  # TODO: unset until sha256 is recorded
+updated_at = "2026-09-14"
 
 [[models.fold2.artifacts]]
 kind = "checkpoint"
 name = "fold2.ckpt"
 source = "https://cloud.cp.jku.at/public.php/dav/files/7ik4RrBKTS273gp/fold2.ckpt"
-sha256 = ""  # TODO: not yet obtained -- do not invent, see CHANGELOG.md
-size = 0  # TODO: unknown until downloaded
+sha256 = "cece4323bccc50738e415c91c204c93ca7021e42ab3a24da6a84dccaa7cc0d4c"
+size = 81054590
 
 [models.fold3]
 license = "MIT"
 provenance = "CPJKU/beat_this official checkpoint release"
 source_revision = "CPJKU/beat_this@b95c8ab0c58c2d9fcfd40508ae8dffbc05ac4f5c"
-updated_at = ""  # TODO: unset until sha256 is recorded
+updated_at = "2026-09-14"
 
 [[models.fold3.artifacts]]
 kind = "checkpoint"
 name = "fold3.ckpt"
 source = "https://cloud.cp.jku.at/public.php/dav/files/7ik4RrBKTS273gp/fold3.ckpt"
-sha256 = ""  # TODO: not yet obtained -- do not invent, see CHANGELOG.md
-size = 0  # TODO: unknown until downloaded
+sha256 = "849de186a21ed1cd41d0ac78dc412c61f5283dcafffa9dd32f390674c50792cf"
+size = 81054590
 
 [models.fold4]
 license = "MIT"
 provenance = "CPJKU/beat_this official checkpoint release"
 source_revision = "CPJKU/beat_this@b95c8ab0c58c2d9fcfd40508ae8dffbc05ac4f5c"
-updated_at = ""  # TODO: unset until sha256 is recorded
+updated_at = "2026-09-14"
 
 [[models.fold4.artifacts]]
 kind = "checkpoint"
 name = "fold4.ckpt"
 source = "https://cloud.cp.jku.at/public.php/dav/files/7ik4RrBKTS273gp/fold4.ckpt"
-sha256 = ""  # TODO: not yet obtained -- do not invent, see CHANGELOG.md
-size = 0  # TODO: unknown until downloaded
+sha256 = "0a17b1691edbae73a7fac35f6d26d5f8f9aa483b0e3aff5d891c74140f836c52"
+size = 81054590
 
 [models.fold5]
 license = "MIT"
 provenance = "CPJKU/beat_this official checkpoint release"
 source_revision = "CPJKU/beat_this@b95c8ab0c58c2d9fcfd40508ae8dffbc05ac4f5c"
-updated_at = ""  # TODO: unset until sha256 is recorded
+updated_at = "2026-09-14"
 
 [[models.fold5.artifacts]]
 kind = "checkpoint"
 name = "fold5.ckpt"
 source = "https://cloud.cp.jku.at/public.php/dav/files/7ik4RrBKTS273gp/fold5.ckpt"
-sha256 = ""  # TODO: not yet obtained -- do not invent, see CHANGELOG.md
-size = 0  # TODO: unknown until downloaded
+sha256 = "ea651e7a0d1a1b243ad3ff268969c8c3d4b7e6d06b1bfb451b020d40526275c2"
+size = 81054590
 
 [models.fold6]
 license = "MIT"
 provenance = "CPJKU/beat_this official checkpoint release"
 source_revision = "CPJKU/beat_this@b95c8ab0c58c2d9fcfd40508ae8dffbc05ac4f5c"
-updated_at = ""  # TODO: unset until sha256 is recorded
+updated_at = "2026-09-14"
 
 [[models.fold6.artifacts]]
 kind = "checkpoint"
 name = "fold6.ckpt"
 source = "https://cloud.cp.jku.at/public.php/dav/files/7ik4RrBKTS273gp/fold6.ckpt"
-sha256 = ""  # TODO: not yet obtained -- do not invent, see CHANGELOG.md
-size = 0  # TODO: unknown until downloaded
+sha256 = "07b32a484f2c99b676e7061650ea2cd2f9f889d87ea6c712782c5855742070b1"
+size = 81054590
 
 [models.fold7]
 license = "MIT"
 provenance = "CPJKU/beat_this official checkpoint release"
 source_revision = "CPJKU/beat_this@b95c8ab0c58c2d9fcfd40508ae8dffbc05ac4f5c"
-updated_at = ""  # TODO: unset until sha256 is recorded
+updated_at = "2026-09-14"
 
 [[models.fold7.artifacts]]
 kind = "checkpoint"
 name = "fold7.ckpt"
 source = "https://cloud.cp.jku.at/public.php/dav/files/7ik4RrBKTS273gp/fold7.ckpt"
-sha256 = ""  # TODO: not yet obtained -- do not invent, see CHANGELOG.md
-size = 0  # TODO: unknown until downloaded
+sha256 = "f26bed3c18c8f338a39b5a9524ffea7dce654e847ccf3d006e147fa7bf71d43f"
+size = 81054590
 
 [models.hung0]
 license = "MIT"
 provenance = "CPJKU/beat_this official checkpoint release"
 source_revision = "CPJKU/beat_this@b95c8ab0c58c2d9fcfd40508ae8dffbc05ac4f5c"
-updated_at = ""  # TODO: unset until sha256 is recorded
+updated_at = "2026-09-14"
 
 [[models.hung0.artifacts]]
 kind = "checkpoint"
 name = "hung0.ckpt"
 source = "https://cloud.cp.jku.at/public.php/dav/files/7ik4RrBKTS273gp/hung0.ckpt"
-sha256 = ""  # TODO: not yet obtained -- do not invent, see CHANGELOG.md
-size = 0  # TODO: unknown until downloaded
+sha256 = "309b07dbb93de6c49eafbaeec82680a0df93e3f489132ede1d5aec19937873c3"
+size = 81054718
 
 [models.hung1]
 license = "MIT"
 provenance = "CPJKU/beat_this official checkpoint release"
 source_revision = "CPJKU/beat_this@b95c8ab0c58c2d9fcfd40508ae8dffbc05ac4f5c"
-updated_at = ""  # TODO: unset until sha256 is recorded
+updated_at = "2026-09-14"
 
 [[models.hung1.artifacts]]
 kind = "checkpoint"
 name = "hung1.ckpt"
 source = "https://cloud.cp.jku.at/public.php/dav/files/7ik4RrBKTS273gp/hung1.ckpt"
-sha256 = ""  # TODO: not yet obtained -- do not invent, see CHANGELOG.md
-size = 0  # TODO: unknown until downloaded
+sha256 = "ddc121a095784b7d3c5f4e2828a961fa89f334874c6860032a84a1dd8ca432da"
+size = 81054718
 
 [models.hung2]
 license = "MIT"
 provenance = "CPJKU/beat_this official checkpoint release"
 source_revision = "CPJKU/beat_this@b95c8ab0c58c2d9fcfd40508ae8dffbc05ac4f5c"
-updated_at = ""  # TODO: unset until sha256 is recorded
+updated_at = "2026-09-14"
 
 [[models.hung2.artifacts]]
 kind = "checkpoint"
 name = "hung2.ckpt"
 source = "https://cloud.cp.jku.at/public.php/dav/files/7ik4RrBKTS273gp/hung2.ckpt"
-sha256 = ""  # TODO: not yet obtained -- do not invent, see CHANGELOG.md
-size = 0  # TODO: unknown until downloaded
+sha256 = "f5ae8981bd9d723c82182bc8e03e307cd57257353ab3329469a4907ccb07969e"
+size = 81054718
 
 [models.single_notempoaug0]
 license = "MIT"
 provenance = "CPJKU/beat_this official checkpoint release"
 source_revision = "CPJKU/beat_this@b95c8ab0c58c2d9fcfd40508ae8dffbc05ac4f5c"
-updated_at = ""  # TODO: unset until sha256 is recorded
+updated_at = "2026-09-14"
 
 [[models.single_notempoaug0.artifacts]]
 kind = "checkpoint"
 name = "single_notempoaug0.ckpt"
 source = "https://cloud.cp.jku.at/public.php/dav/files/7ik4RrBKTS273gp/single_notempoaug0.ckpt"
-sha256 = ""  # TODO: not yet obtained -- do not invent, see CHANGELOG.md
-size = 0  # TODO: unknown until downloaded
+sha256 = "a9ee055914c414b2633e4dd3c0ce5138a7ec590ea8b51f7344e82734310eb131"
+size = 81065873
 
 [models.single_notempoaug1]
 license = "MIT"
 provenance = "CPJKU/beat_this official checkpoint release"
 source_revision = "CPJKU/beat_this@b95c8ab0c58c2d9fcfd40508ae8dffbc05ac4f5c"
-updated_at = ""  # TODO: unset until sha256 is recorded
+updated_at = "2026-09-14"
 
 [[models.single_notempoaug1.artifacts]]
 kind = "checkpoint"
 name = "single_notempoaug1.ckpt"
 source = "https://cloud.cp.jku.at/public.php/dav/files/7ik4RrBKTS273gp/single_notempoaug1.ckpt"
-sha256 = ""  # TODO: not yet obtained -- do not invent, see CHANGELOG.md
-size = 0  # TODO: unknown until downloaded
+sha256 = "238e77b822ce3abc219592f99dcda955edd5b55c6fead9624e67e8946bb0044c"
+size = 81065873
 
 [models.single_notempoaug2]
 license = "MIT"
 provenance = "CPJKU/beat_this official checkpoint release"
 source_revision = "CPJKU/beat_this@b95c8ab0c58c2d9fcfd40508ae8dffbc05ac4f5c"
-updated_at = ""  # TODO: unset until sha256 is recorded
+updated_at = "2026-09-14"
 
 [[models.single_notempoaug2.artifacts]]
 kind = "checkpoint"
 name = "single_notempoaug2.ckpt"
 source = "https://cloud.cp.jku.at/public.php/dav/files/7ik4RrBKTS273gp/single_notempoaug2.ckpt"
-sha256 = ""  # TODO: not yet obtained -- do not invent, see CHANGELOG.md
-size = 0  # TODO: unknown until downloaded
+sha256 = "d4e7b83bd1730ab8eb3ec0689018c777ff82d24c05ca58ac6351aab96673a58c"
+size = 81065873
 
 [models.single_nosumhead0]
 license = "MIT"
 provenance = "CPJKU/beat_this official checkpoint release"
 source_revision = "CPJKU/beat_this@b95c8ab0c58c2d9fcfd40508ae8dffbc05ac4f5c"
-updated_at = ""  # TODO: unset until sha256 is recorded
+updated_at = "2026-09-14"
 
 [[models.single_nosumhead0.artifacts]]
 kind = "checkpoint"
 name = "single_nosumhead0.ckpt"
 source = "https://cloud.cp.jku.at/public.php/dav/files/7ik4RrBKTS273gp/single_nosumhead0.ckpt"
-sha256 = ""  # TODO: not yet obtained -- do not invent, see CHANGELOG.md
-size = 0  # TODO: unknown until downloaded
+sha256 = "76d08d1ba143e547644fd1ab7c699d94155a536bc7cf1f577a66686176189720"
+size = 81065778
 
 [models.single_nosumhead1]
 license = "MIT"
 provenance = "CPJKU/beat_this official checkpoint release"
 source_revision = "CPJKU/beat_this@b95c8ab0c58c2d9fcfd40508ae8dffbc05ac4f5c"
-updated_at = ""  # TODO: unset until sha256 is recorded
+updated_at = "2026-09-14"
 
 [[models.single_nosumhead1.artifacts]]
 kind = "checkpoint"
 name = "single_nosumhead1.ckpt"
 source = "https://cloud.cp.jku.at/public.php/dav/files/7ik4RrBKTS273gp/single_nosumhead1.ckpt"
-sha256 = ""  # TODO: not yet obtained -- do not invent, see CHANGELOG.md
-size = 0  # TODO: unknown until downloaded
+sha256 = "da71ad5f0a09bb3c9bed2aa02f44604a4ed4234f57b92a9d1bdb32b11f1c51a5"
+size = 81065778
 
 [models.single_nosumhead2]
 license = "MIT"
 provenance = "CPJKU/beat_this official checkpoint release"
 source_revision = "CPJKU/beat_this@b95c8ab0c58c2d9fcfd40508ae8dffbc05ac4f5c"
-updated_at = ""  # TODO: unset until sha256 is recorded
+updated_at = "2026-09-14"
 
 [[models.single_nosumhead2.artifacts]]
 kind = "checkpoint"
 name = "single_nosumhead2.ckpt"
 source = "https://cloud.cp.jku.at/public.php/dav/files/7ik4RrBKTS273gp/single_nosumhead2.ckpt"
-sha256 = ""  # TODO: not yet obtained -- do not invent, see CHANGELOG.md
-size = 0  # TODO: unknown until downloaded
+sha256 = "cf5ad5f62ca090e6d99a55160bdeeb36c325ddb31986f9f764c84188593f10a0"
+size = 81065778
 
 [models.single_nomaskaug0]
 license = "MIT"
 provenance = "CPJKU/beat_this official checkpoint release"
 source_revision = "CPJKU/beat_this@b95c8ab0c58c2d9fcfd40508ae8dffbc05ac4f5c"
-updated_at = ""  # TODO: unset until sha256 is recorded
+updated_at = "2026-09-14"
 
 [[models.single_nomaskaug0.artifacts]]
 kind = "checkpoint"
 name = "single_nomaskaug0.ckpt"
 source = "https://cloud.cp.jku.at/public.php/dav/files/7ik4RrBKTS273gp/single_nomaskaug0.ckpt"
-sha256 = ""  # TODO: not yet obtained -- do not invent, see CHANGELOG.md
-size = 0  # TODO: unknown until downloaded
+sha256 = "8324d2d78b3686957f8491d7f3d2eeef22ddb3e5f202b0a78f3a4188a2c1ea49"
+size = 81065586
 
 [models.single_nomaskaug1]
 license = "MIT"
 provenance = "CPJKU/beat_this official checkpoint release"
 source_revision = "CPJKU/beat_this@b95c8ab0c58c2d9fcfd40508ae8dffbc05ac4f5c"
-updated_at = ""  # TODO: unset until sha256 is recorded
+updated_at = "2026-09-14"
 
 [[models.single_nomaskaug1.artifacts]]
 kind = "checkpoint"
 name = "single_nomaskaug1.ckpt"
 source = "https://cloud.cp.jku.at/public.php/dav/files/7ik4RrBKTS273gp/single_nomaskaug1.ckpt"
-sha256 = ""  # TODO: not yet obtained -- do not invent, see CHANGELOG.md
-size = 0  # TODO: unknown until downloaded
+sha256 = "c4d6389c4ab339967b7377478782ba61e6ac9df4c0eae29b63f9f0c672da3758"
+size = 81065586
 
 [models.single_nomaskaug2]
 license = "MIT"
 provenance = "CPJKU/beat_this official checkpoint release"
 source_revision = "CPJKU/beat_this@b95c8ab0c58c2d9fcfd40508ae8dffbc05ac4f5c"
-updated_at = ""  # TODO: unset until sha256 is recorded
+updated_at = "2026-09-14"
 
 [[models.single_nomaskaug2.artifacts]]
 kind = "checkpoint"
 name = "single_nomaskaug2.ckpt"
 source = "https://cloud.cp.jku.at/public.php/dav/files/7ik4RrBKTS273gp/single_nomaskaug2.ckpt"
-sha256 = ""  # TODO: not yet obtained -- do not invent, see CHANGELOG.md
-size = 0  # TODO: unknown until downloaded
+sha256 = "685517dc1f732770ffcf6bb9ecbbc06654f04e683e4fe8f454d05d9e1780c7ca"
+size = 81065586
 
 [models.single_nopartialt0]
 license = "MIT"
 provenance = "CPJKU/beat_this official checkpoint release"
 source_revision = "CPJKU/beat_this@b95c8ab0c58c2d9fcfd40508ae8dffbc05ac4f5c"
-updated_at = ""  # TODO: unset until sha256 is recorded
+updated_at = "2026-09-14"
 
 [[models.single_nopartialt0.artifacts]]
 kind = "checkpoint"
 name = "single_nopartialt0.ckpt"
 source = "https://cloud.cp.jku.at/public.php/dav/files/7ik4RrBKTS273gp/single_nopartialt0.ckpt"
-sha256 = ""  # TODO: not yet obtained -- do not invent, see CHANGELOG.md
-size = 0  # TODO: unknown until downloaded
+sha256 = "4d8472be69aaaaa5b3585c51a5c541bfe53c5d2d542ddaf1978af94dfaab208a"
+size = 78962746
 
 [models.single_nopartialt1]
 license = "MIT"
 provenance = "CPJKU/beat_this official checkpoint release"
 source_revision = "CPJKU/beat_this@b95c8ab0c58c2d9fcfd40508ae8dffbc05ac4f5c"
-updated_at = ""  # TODO: unset until sha256 is recorded
+updated_at = "2026-09-14"
 
 [[models.single_nopartialt1.artifacts]]
 kind = "checkpoint"
 name = "single_nopartialt1.ckpt"
 source = "https://cloud.cp.jku.at/public.php/dav/files/7ik4RrBKTS273gp/single_nopartialt1.ckpt"
-sha256 = ""  # TODO: not yet obtained -- do not invent, see CHANGELOG.md
-size = 0  # TODO: unknown until downloaded
+sha256 = "535fdd49be82601362a2fd4cf9832f2a50710ee0224c0c444956b25dc62989e4"
+size = 78962746
 
 [models.single_nopartialt2]
 license = "MIT"
 provenance = "CPJKU/beat_this official checkpoint release"
 source_revision = "CPJKU/beat_this@b95c8ab0c58c2d9fcfd40508ae8dffbc05ac4f5c"
-updated_at = ""  # TODO: unset until sha256 is recorded
+updated_at = "2026-09-14"
 
 [[models.single_nopartialt2.artifacts]]
 kind = "checkpoint"
 name = "single_nopartialt2.ckpt"
 source = "https://cloud.cp.jku.at/public.php/dav/files/7ik4RrBKTS273gp/single_nopartialt2.ckpt"
-sha256 = ""  # TODO: not yet obtained -- do not invent, see CHANGELOG.md
-size = 0  # TODO: unknown until downloaded
+sha256 = "2074cf526831a53fd5203976cbf94d2f81f5c44be3420b7ab49fb0a25f8669e9"
+size = 78962746
 
 [models.single_noshifttol0]
 license = "MIT"
 provenance = "CPJKU/beat_this official checkpoint release"
 source_revision = "CPJKU/beat_this@b95c8ab0c58c2d9fcfd40508ae8dffbc05ac4f5c"
-updated_at = ""  # TODO: unset until sha256 is recorded
+updated_at = "2026-09-14"
 
 [[models.single_noshifttol0.artifacts]]
 kind = "checkpoint"
 name = "single_noshifttol0.ckpt"
 source = "https://cloud.cp.jku.at/public.php/dav/files/7ik4RrBKTS273gp/single_noshifttol0.ckpt"
-sha256 = ""  # TODO: not yet obtained -- do not invent, see CHANGELOG.md
-size = 0  # TODO: unknown until downloaded
+sha256 = "d76bdd8747dca00dc1993ebbe4d6fcf4b67ddca0deccabf70d16085bba695226"
+size = 81065937
 
 [models.single_noshifttol1]
 license = "MIT"
 provenance = "CPJKU/beat_this official checkpoint release"
 source_revision = "CPJKU/beat_this@b95c8ab0c58c2d9fcfd40508ae8dffbc05ac4f5c"
-updated_at = ""  # TODO: unset until sha256 is recorded
+updated_at = "2026-09-14"
 
 [[models.single_noshifttol1.artifacts]]
 kind = "checkpoint"
 name = "single_noshifttol1.ckpt"
 source = "https://cloud.cp.jku.at/public.php/dav/files/7ik4RrBKTS273gp/single_noshifttol1.ckpt"
-sha256 = ""  # TODO: not yet obtained -- do not invent, see CHANGELOG.md
-size = 0  # TODO: unknown until downloaded
+sha256 = "f0067eb293c0d08fe3c21d42bbc8080eda5c49b34347f10c2b12404ff35b819e"
+size = 81065937
 
 [models.single_noshifttol2]
 license = "MIT"
 provenance = "CPJKU/beat_this official checkpoint release"
 source_revision = "CPJKU/beat_this@b95c8ab0c58c2d9fcfd40508ae8dffbc05ac4f5c"
-updated_at = ""  # TODO: unset until sha256 is recorded
+updated_at = "2026-09-14"
 
 [[models.single_noshifttol2.artifacts]]
 kind = "checkpoint"
 name = "single_noshifttol2.ckpt"
 source = "https://cloud.cp.jku.at/public.php/dav/files/7ik4RrBKTS273gp/single_noshifttol2.ckpt"
-sha256 = ""  # TODO: not yet obtained -- do not invent, see CHANGELOG.md
-size = 0  # TODO: unknown until downloaded
+sha256 = "0ad7cb3e88be020dbb6ab8041a351f026df2f1b2c9a326194452aa6b427d5d66"
+size = 81065937
 
 [models.single_nopitchaug0]
 license = "MIT"
 provenance = "CPJKU/beat_this official checkpoint release"
 source_revision = "CPJKU/beat_this@b95c8ab0c58c2d9fcfd40508ae8dffbc05ac4f5c"
-updated_at = ""  # TODO: unset until sha256 is recorded
+updated_at = "2026-09-14"
 
 [[models.single_nopitchaug0.artifacts]]
 kind = "checkpoint"
 name = "single_nopitchaug0.ckpt"
 source = "https://cloud.cp.jku.at/public.php/dav/files/7ik4RrBKTS273gp/single_nopitchaug0.ckpt"
-sha256 = ""  # TODO: not yet obtained -- do not invent, see CHANGELOG.md
-size = 0  # TODO: unknown until downloaded
+sha256 = "1d4e902dd22816642c13e7193f0f03608f83909e04a510f81880819f0d375cde"
+size = 81065873
 
 [models.single_nopitchaug1]
 license = "MIT"
 provenance = "CPJKU/beat_this official checkpoint release"
 source_revision = "CPJKU/beat_this@b95c8ab0c58c2d9fcfd40508ae8dffbc05ac4f5c"
-updated_at = ""  # TODO: unset until sha256 is recorded
+updated_at = "2026-09-14"
 
 [[models.single_nopitchaug1.artifacts]]
 kind = "checkpoint"
 name = "single_nopitchaug1.ckpt"
 source = "https://cloud.cp.jku.at/public.php/dav/files/7ik4RrBKTS273gp/single_nopitchaug1.ckpt"
-sha256 = ""  # TODO: not yet obtained -- do not invent, see CHANGELOG.md
-size = 0  # TODO: unknown until downloaded
+sha256 = "a662c39115b727d79583a0ea7553aba92242f356a2c06dd397c52307516d1ca9"
+size = 81065873
 
 [models.single_nopitchaug2]
 license = "MIT"
 provenance = "CPJKU/beat_this official checkpoint release"
 source_revision = "CPJKU/beat_this@b95c8ab0c58c2d9fcfd40508ae8dffbc05ac4f5c"
-updated_at = ""  # TODO: unset until sha256 is recorded
+updated_at = "2026-09-14"
 
 [[models.single_nopitchaug2.artifacts]]
 kind = "checkpoint"
 name = "single_nopitchaug2.ckpt"
 source = "https://cloud.cp.jku.at/public.php/dav/files/7ik4RrBKTS273gp/single_nopitchaug2.ckpt"
-sha256 = ""  # TODO: not yet obtained -- do not invent, see CHANGELOG.md
-size = 0  # TODO: unknown until downloaded
+sha256 = "ddb184860fb882b2019993b13f81aded8b8602470f962977305fd49e2c3992a5"
+size = 81065873
 
 [models.single_noshifttolnoweights0]
 license = "MIT"
 provenance = "CPJKU/beat_this official checkpoint release"
 source_revision = "CPJKU/beat_this@b95c8ab0c58c2d9fcfd40508ae8dffbc05ac4f5c"
-updated_at = ""  # TODO: unset until sha256 is recorded
+updated_at = "2026-09-14"
 
 [[models.single_noshifttolnoweights0.artifacts]]
 kind = "checkpoint"
 name = "single_noshifttolnoweights0.ckpt"
 source = "https://cloud.cp.jku.at/public.php/dav/files/7ik4RrBKTS273gp/single_noshifttolnoweights0.ckpt"
-sha256 = ""  # TODO: not yet obtained -- do not invent, see CHANGELOG.md
-size = 0  # TODO: unknown until downloaded
+sha256 = "6db7a1126b340e38188a0db168443a0a79e9d9bbf9861123946db19f1da60bf9"
+size = 81067432
 
 [models.single_noshifttolnoweights1]
 license = "MIT"
 provenance = "CPJKU/beat_this official checkpoint release"
 source_revision = "CPJKU/beat_this@b95c8ab0c58c2d9fcfd40508ae8dffbc05ac4f5c"
-updated_at = ""  # TODO: unset until sha256 is recorded
+updated_at = "2026-09-14"
 
 [[models.single_noshifttolnoweights1.artifacts]]
 kind = "checkpoint"
 name = "single_noshifttolnoweights1.ckpt"
 source = "https://cloud.cp.jku.at/public.php/dav/files/7ik4RrBKTS273gp/single_noshifttolnoweights1.ckpt"
-sha256 = ""  # TODO: not yet obtained -- do not invent, see CHANGELOG.md
-size = 0  # TODO: unknown until downloaded
+sha256 = "82e1ef50949bfb0def5755c8ceeddc54b2fd0f250f5585c317dba16684f8bf8c"
+size = 81067432
 
 [models.single_noshifttolnoweights2]
 license = "MIT"
 provenance = "CPJKU/beat_this official checkpoint release"
 source_revision = "CPJKU/beat_this@b95c8ab0c58c2d9fcfd40508ae8dffbc05ac4f5c"
-updated_at = ""  # TODO: unset until sha256 is recorded
+updated_at = "2026-09-14"
 
 [[models.single_noshifttolnoweights2.artifacts]]
 kind = "checkpoint"
 name = "single_noshifttolnoweights2.ckpt"
 source = "https://cloud.cp.jku.at/public.php/dav/files/7ik4RrBKTS273gp/single_noshifttolnoweights2.ckpt"
-sha256 = ""  # TODO: not yet obtained -- do not invent, see CHANGELOG.md
-size = 0  # TODO: unknown until downloaded
+sha256 = "375a97acf6bed72bf7fe5bb0d41c08127fb9e916fe016af908bfca9c4e9dcc75"
+size = 81067432
 

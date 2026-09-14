@@ -109,11 +109,14 @@ Cached at `~/.cache/beat-this-infer/` by default -- override with a
 constructor `cache_dir=` argument or `$BEAT_THIS_INFER_CACHE`;
 `$BEAT_THIS_INFER_WEIGHTS` points at a literal checkpoint file and bypasses
 shortname resolution, the cache directory, and the network entirely.
-`final0` (the default) and `small0` have real, verified sha256 values
-recorded in `src/beat_this_infer/config/checkpoints.toml`; the remaining
-upstream shortnames are recorded with real source URLs but an intentionally
-empty sha256 until each is fetched and hashed the same way -- `download.py`
-refuses to fetch an unverifiable checkpoint. See NOTICE for the full table.
+All upstream checkpoint shortnames recorded in
+`src/beat_this_infer/config/checkpoints.toml` have a real, verified sha256
+and byte size -- each downloaded directly and hashed, then cross-checked
+against the `oc-checksum: SHA1:...` header Nextcloud's own server reports
+for that file (JKU Nextcloud is upstream's sole official distribution
+point, so this is the only independent corroboration available; see NOTICE
+for the full rationale). `download.py` refuses to fetch a checkpoint whose
+sha256 is not recorded here.
 
 ## Scope
 
