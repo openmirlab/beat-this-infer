@@ -24,6 +24,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   PyPI, so no released artifact on PyPI is affected.
 
 ### Fixed
+- Declared the `tomli` runtime dependency for Python 3.10. The checkpoint
+  catalog already fell back from `tomllib` to `tomli`, but installation did
+  not provide the fallback, so importing the package failed on 3.10.
 - Closed the checkpoint-catalog integrity gap flagged by the org phonon-readiness
   audit: all 39 previously-unhashed checkpoint shortnames in
   `src/beat_this_infer/config/checkpoints.toml` (the audit's brief said 22; the

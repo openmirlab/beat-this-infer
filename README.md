@@ -28,6 +28,9 @@ the DBN yields a clean, correct bar structure. So here, `dbn=True` is the
 default -- the accurate beat detector, with the postprocessor that actually
 produces usable bar positions.
 
+Python 3.10 installs `tomli` for the checkpoint catalog's TOML parser;
+Python 3.11+ uses the standard-library `tomllib`.
+
 ## Native DBN bar-tracking, not a madmom dependency
 
 Making the DBN the default meant this package could not add a runtime

@@ -13,6 +13,8 @@ Widmer, ISMIR 2024) for beat/downbeat tracking. Public surface:
 `BeatThisTracker` (`session.py`, explicit lifecycle) and upstream's original
 stateless `Audio2Beats`/`File2Beats`/`Spect2Frames`/`File2File` classes
 (`inference.py`). See README.md for the full API, install, and scope.
+The checkpoint catalog imports `tomllib` on Python 3.11+ and the declared
+`tomli` runtime fallback on Python 3.10.
 
 ## Two facts a future agent must not re-derive
 
