@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- Committed a real `final0` checkpoint regression fixture captured from the
+  pinned upstream implementation on a generated drum/bass groove. The CI
+  golden job SHA-verifies official weights, compares minimal and DBN
+  beat/downbeat outputs, and guards bit-exact frame logits by the recorded
+  Torch/CPU environment. The checkpoint remains outside git and wheels.
+
 ### Removed
 - MPS device support (org decision 2026-09-14). `device="mps"` now raises
   `ValueError` unconditionally -- Apple MLX/MPS backends are permanently

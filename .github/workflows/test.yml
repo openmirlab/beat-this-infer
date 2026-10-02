@@ -1,13 +1,8 @@
 name: Test
 
-# Runs the offline test suite (no checkpoint download, no network, no GPU) on
-# every push and pull request. Weight-dependent tests don't exist in this
-# repo's suite; the golden-regression test (pytest marker `golden`) is
-# env-var-gated and self-skips without $BEAT_THIS_INFER_GOLDEN_AUDIO /
-# $BEAT_THIS_INFER_GOLDEN_REF, both of which pyproject.toml's default
-# addopts also excludes. Torch is heavy (~1.3GB across torch/nvidia wheels
-# for the CUDA-enabled PyPI build); `uv sync --extra dev` on a CI runner
-# downloads it fresh each run since no self-hosted cache is configured here.
+# Runs the offline suite on every supported Python and a separate pinned
+# real-checkpoint golden on CPU. The golden job downloads official weights
+# into the runner cache, verifies SHA-256, and never bundles the checkpoint.
 
 on:
   push:
@@ -40,12 +35,38 @@ jobs:
       - name: Lint
         run: uv run --python ${{ matrix.python-version }} ruff check .
 
-      - name: Run tests (golden test self-skips; no checkpoint in-repo)
+      - name: Run offline tests
         run: uv run --python ${{ matrix.python-version }} pytest -q
+
+  real-golden:
+    name: Real checkpoint golden (3.13)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v4
+        with:
+          enable-cache: true
+
+      - name: Set up Python 3.13
+        run: uv python install 3.13
+
+      - name: Cache SHA-verified official checkpoint
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/beat-this-infer/final0.ckpt
+          key: beat-this-final0-8c328b45f59d8dd3dff219253ff6a8d6482be57d0133a29140e2febbf8eb8331
+
+      - name: Install dependencies
+        run: uv sync --extra dev --python 3.13
+
+      - name: Compare real inference to pinned upstream golden
+        run: uv run --python 3.13 pytest -q -m golden -o addopts=''
 
   build:
     name: Wheel-from-sdist smoke test
-    needs: [test]
+    needs: [test, real-golden]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4

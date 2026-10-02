@@ -11,8 +11,8 @@ Reads: beat_this_infer.devices.
 
 from __future__ import annotations
 
-import torch
 import pytest
+import torch
 
 from beat_this_infer.devices import resolve_device
 

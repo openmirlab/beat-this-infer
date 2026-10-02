@@ -172,13 +172,20 @@ uv run ruff check .
 uv build
 ```
 
-Golden regression test (opt-in, needs a real checkpoint + a reference `.npz`):
+The committed real-checkpoint golden uses a generated 12-second groove, the
+official `final0` checkpoint, and framewise/beat references captured from
+upstream. CI runs it on CPU and SHA-verifies the checkpoint on every cache hit;
+the checkpoint itself is never committed. Run it locally with:
 
 ```bash
-export BEAT_THIS_INFER_GOLDEN_AUDIO=/path/to/audio.wav
-export BEAT_THIS_INFER_GOLDEN_REF=/path/to/reference.npz
-uv run pytest -q -m golden
+uv run pytest -q -m golden -o addopts=''
 ```
+
+The first run downloads the official checkpoint unless it is already in the
+cache or supplied through `$BEAT_THIS_INFER_WEIGHTS`. Beat/downbeat times are
+compared on every runner; exact frame logits are checked only on the recorded
+Torch/CPU profile. See [fixture provenance](tests/fixtures/beat_this_real/README.md)
+for capture sources and the regeneration command.
 
 Package version is single-sourced in `src/beat_this_infer/__about__.py` --
 don't hand-edit a version literal in `pyproject.toml` or `__init__.py`
