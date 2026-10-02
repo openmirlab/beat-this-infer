@@ -1,0 +1,19 @@
+{
+  "upstream_revision": "b95c8ab0c58c2d9fcfd40508ae8dffbc05ac4f5c",
+  "madmom_infer_revision": "269e948ab2475031d8c9bfb10eb1ec1ac5a6961f",
+  "checkpoint_sha256": "8c328b45f59d8dd3dff219253ff6a8d6482be57d0133a29140e2febbf8eb8331",
+  "audio_sha256": "b66cfb04cbae836de76772027264d3d85940f9c1ca4798f369401737c5945dcf",
+  "sample_rate": 22050,
+  "audio_subtype": "PCM_16",
+  "float_exact_profile": {
+    "torch": "2.14.0+cu130",
+    "torchaudio": "2.11.0+cu130",
+    "numpy": "2.5.3",
+    "soxr": "1.1.0",
+    "device": "cpu",
+    "threads": 1,
+    "machine": "x86_64",
+    "cpu_model": "13th Gen Intel(R) Core(TM) i5-13600K",
+    "torch_build_sha256": "3ea5e40b7edf0fe083d65803388cb048ba20386931c6fd5a482f35a6ed2aa3a1"
+  }
+}
