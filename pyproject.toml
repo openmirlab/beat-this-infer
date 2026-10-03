@@ -34,6 +34,7 @@ dependencies = [
     "einops",
     "rotary-embedding-torch",
     "soxr",
+    "tomli>=2; python_version < '3.11'",
     # Upstream leaves audio decoding to torchaudio with madmom as a third fallback. This
     # package removes the madmom branch, and modern torchaudio delegates decoding to
     # TorchCodec (an extra install) rather than shipping a backend of its own -- so with
@@ -78,6 +79,6 @@ python_files = ["test_*.py"]
 markers = [
     "network: hits real network endpoints (deselected by default, run with -m network)",
     "weights: requires a real checkpoint (auto-downloaded or via BEAT_THIS_INFER_WEIGHTS); deselected by default, run with -m weights",
-    "golden: requires a reference output fixture pointed to by an env var; deselected by default, run with -m golden",
+    "golden: real checkpoint regression against committed upstream fixtures; deselected from offline pytest, run with -m golden",
 ]
 addopts = "-m \"not network and not weights and not golden\""

@@ -13,6 +13,8 @@ Widmer, ISMIR 2024) for beat/downbeat tracking. Public surface:
 `BeatThisTracker` (`session.py`, explicit lifecycle) and upstream's original
 stateless `Audio2Beats`/`File2Beats`/`Spect2Frames`/`File2File` classes
 (`inference.py`). See README.md for the full API, install, and scope.
+The checkpoint catalog imports `tomllib` on Python 3.11+ and the declared
+`tomli` runtime fallback on Python 3.10.
 
 ## Two facts a future agent must not re-derive
 
@@ -66,9 +68,14 @@ uv run ruff check .
   64-lowercase-hex sha256 or an explicit `integrity = "unavailable"`
   marker; `ChecksumMismatchError` behavior, including on a corrupted cache
   hit).
-- **Opt-in** (`@pytest.mark.golden`, env-var gated, self-skips): `test_golden.py`
-  -- real inference vs a recorded reference, via `$BEAT_THIS_INFER_GOLDEN_AUDIO`
-  / `$BEAT_THIS_INFER_GOLDEN_REF`. Does not install upstream `beat_this`.
+- **Real golden in CI** (`@pytest.mark.golden`, separate 3.13 job):
+  `test_golden.py` runs `final0` over the committed generated groove and
+  compares every beat/downbeat output to the pinned upstream capture.
+  Frame logits are bit-exact only on the recorded Torch/CPU profile and
+  explicitly skip elsewhere. Run locally with
+  `uv run pytest -q -m golden -o addopts=''`; the first run downloads and
+  verifies official weights unless they are already cached. The capture
+  script imports the pinned upstream, not this package.
 - **Opt-in** (`@pytest.mark.network`): `test_checkpoints.py`'s liveness
   check -- HEADs every catalog artifact's real Nextcloud `source` URL.
 
