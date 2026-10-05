@@ -31,6 +31,19 @@ produces usable bar positions.
 Python 3.10 installs `tomli` for the checkpoint catalog's TOML parser;
 Python 3.11+ uses the standard-library `tomllib`.
 
+## Acknowledgments
+
+- **[CPJKU/beat_this](https://github.com/CPJKU/beat_this)** by Francesco
+  Foscarin, Jan Schlüter, and Gerhard Widmer -- the model architecture,
+  training code, and pretrained weights this package wraps.
+- Foscarin, F., Schlüter, J., and Widmer, G., "Beat this! Accurate beat
+  tracking without DBN postprocessing," Proceedings of the 25th
+  International Society for Music Information Retrieval Conference (ISMIR),
+  2024.
+- Böck, S., Krebs, F., and Widmer, G., "Joint Beat and Downbeat Tracking
+  with Recurrent Neural Networks," ISMIR 2016 -- the bar-tracking DBN this
+  package's `bar_tracking` subpackage reimplements without madmom.
+
 ## Native DBN bar-tracking, not a madmom dependency
 
 Making the DBN the default meant this package could not add a runtime
@@ -201,19 +214,6 @@ must not re-derive.
 MIT License -- see [LICENSE](LICENSE) for details. See [NOTICE](NOTICE) for
 the full vendoring breakdown, checkpoint provenance and sha256 table, and
 third-party dependency list.
-
-## Acknowledgments
-
-- **[CPJKU/beat_this](https://github.com/CPJKU/beat_this)** by Francesco
-  Foscarin, Jan Schlüter, and Gerhard Widmer -- the model architecture,
-  training code, and pretrained weights this package wraps.
-- Foscarin, F., Schlüter, J., and Widmer, G., "Beat this! Accurate beat
-  tracking without DBN postprocessing," Proceedings of the 25th
-  International Society for Music Information Retrieval Conference (ISMIR),
-  2024.
-- Böck, S., Krebs, F., and Widmer, G., "Joint Beat and Downbeat Tracking
-  with Recurrent Neural Networks," ISMIR 2016 -- the bar-tracking DBN this
-  package's `bar_tracking` subpackage reimplements without madmom.
 
 ## Support
 
