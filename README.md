@@ -76,6 +76,17 @@ and hand memory back on demand can drive it without reaching inside. `infer()`/
 seconds; pass `dbn=False` to select upstream's original "minimal"
 peak-picker instead.
 
+## Install
+
+This private package is not on PyPI. With repository access, install it
+from source in a Python 3.10+ environment:
+
+```bash
+git clone https://github.com/openmirlab/beat-this-infer.git
+cd beat-this-infer
+python -m pip install .
+```
+
 ## Quick Start
 
 ```python

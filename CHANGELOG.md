@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Documentation
+- Put original research credit before usage details and document the
+  current private source installation.
+
 ### Added
 - Committed a real `final0` checkpoint regression fixture captured from the
   pinned upstream implementation on a generated drum/bass groove. The CI
