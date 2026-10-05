@@ -36,13 +36,25 @@ Python 3.11+ uses the standard-library `tomllib`.
 - **[CPJKU/beat_this](https://github.com/CPJKU/beat_this)** by Francesco
   Foscarin, Jan Schlüter, and Gerhard Widmer -- the model architecture,
   training code, and pretrained weights this package wraps.
-- Foscarin, F., Schlüter, J., and Widmer, G., "Beat this! Accurate beat
-  tracking without DBN postprocessing," Proceedings of the 25th
-  International Society for Music Information Retrieval Conference (ISMIR),
-  2024.
 - Böck, S., Krebs, F., and Widmer, G., "Joint Beat and Downbeat Tracking
   with Recurrent Neural Networks," ISMIR 2016 -- the bar-tracking DBN this
   package's `bar_tracking` subpackage reimplements without madmom.
+
+## Citation
+
+For the Beat This! model, cite the [original paper](https://github.com/CPJKU/beat_this#citation)
+using the authors' BibTeX:
+
+```bibtex
+@inproceedings{foscarin2024beatthis,
+    author = {Francesco Foscarin and Jan Schl{\"u}ter and Gerhard Widmer},
+    title = {Beat this! Accurate beat tracking without {DBN} postprocessing},
+    year = 2024,
+    month = nov,
+    booktitle = {Proceedings of the 25th International Society for Music Information Retrieval Conference (ISMIR)},
+    address = {San Francisco, CA, United States},
+}
+```
 
 ## Native DBN bar-tracking, not a madmom dependency
 
