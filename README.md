@@ -31,6 +31,31 @@ produces usable bar positions.
 Python 3.10 installs `tomli` for the checkpoint catalog's TOML parser;
 Python 3.11+ uses the standard-library `tomllib`.
 
+## Acknowledgments
+
+- **[CPJKU/beat_this](https://github.com/CPJKU/beat_this)** by Francesco
+  Foscarin, Jan Schlüter, and Gerhard Widmer -- the model architecture,
+  training code, and pretrained weights this package wraps.
+- Böck, S., Krebs, F., and Widmer, G., "Joint Beat and Downbeat Tracking
+  with Recurrent Neural Networks," ISMIR 2016 -- the bar-tracking DBN this
+  package's `bar_tracking` subpackage reimplements without madmom.
+
+## Citation
+
+For the Beat This! model, cite the [original paper](https://github.com/CPJKU/beat_this#citation)
+using the authors' BibTeX:
+
+```bibtex
+@inproceedings{foscarin2024beatthis,
+    author = {Francesco Foscarin and Jan Schl{\"u}ter and Gerhard Widmer},
+    title = {Beat this! Accurate beat tracking without {DBN} postprocessing},
+    year = 2024,
+    month = nov,
+    booktitle = {Proceedings of the 25th International Society for Music Information Retrieval Conference (ISMIR)},
+    address = {San Francisco, CA, United States},
+}
+```
+
 ## Native DBN bar-tracking, not a madmom dependency
 
 Making the DBN the default meant this package could not add a runtime
@@ -62,6 +87,17 @@ and hand memory back on demand can drive it without reaching inside. `infer()`/
 `infer_file()` return `(beats, downbeats)`, each an array of times in
 seconds; pass `dbn=False` to select upstream's original "minimal"
 peak-picker instead.
+
+## Install
+
+This private package is not on PyPI. With repository access, install it
+from source in a Python 3.10+ environment:
+
+```bash
+git clone https://github.com/openmirlab/beat-this-infer.git
+cd beat-this-infer
+python -m pip install .
+```
 
 ## Quick Start
 
@@ -201,19 +237,6 @@ must not re-derive.
 MIT License -- see [LICENSE](LICENSE) for details. See [NOTICE](NOTICE) for
 the full vendoring breakdown, checkpoint provenance and sha256 table, and
 third-party dependency list.
-
-## Acknowledgments
-
-- **[CPJKU/beat_this](https://github.com/CPJKU/beat_this)** by Francesco
-  Foscarin, Jan Schlüter, and Gerhard Widmer -- the model architecture,
-  training code, and pretrained weights this package wraps.
-- Foscarin, F., Schlüter, J., and Widmer, G., "Beat this! Accurate beat
-  tracking without DBN postprocessing," Proceedings of the 25th
-  International Society for Music Information Retrieval Conference (ISMIR),
-  2024.
-- Böck, S., Krebs, F., and Widmer, G., "Joint Beat and Downbeat Tracking
-  with Recurrent Neural Networks," ISMIR 2016 -- the bar-tracking DBN this
-  package's `bar_tracking` subpackage reimplements without madmom.
 
 ## Support
 
