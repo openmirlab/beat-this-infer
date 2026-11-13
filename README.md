@@ -56,37 +56,30 @@ using the authors' BibTeX:
 }
 ```
 
-## Native DBN bar-tracking, not a madmom dependency
+## Features
 
-Making the DBN the default meant this package could not add a runtime
-dependency on the real `madmom` -- an old, hard-to-install Cython package
-that most modern inference environments don't carry. Instead,
-`beat_this_infer.bar_tracking` is a self-contained, **numpy-only** port of
-madmom's bar-tracking DBN (Böck et al.), verified bit-identical to
-`madmom-infer`'s own numpy reimplementation. It even avoids `scipy.sparse`
-for its transition-matrix construction (see
-`bar_tracking/hmm.py::TransitionModel.make_sparse`'s hand-rolled CSR
-builder, pinned against real scipy in `tests/test_make_sparse.py`, which
-stays a dev-only dependency). `import beat_this_infer` never pulls in
-`madmom` or `scipy` -- see `tests/test_import.py`.
+- Beat and downbeat inference from an audio file or buffer with the original Beat This! model.
+- Native NumPy DBN bar tracking by default, with the upstream minimal peak picker available.
+- Reusable `BeatThisTracker` lifecycle and verified, cached author checkpoints.
 
-### Explicit lifecycle
+## Scope
 
-```python
-from beat_this_infer import BeatThisTracker
+**In scope**
 
-with BeatThisTracker(checkpoint="final0", device="auto") as tracker:
-    beats, downbeats = tracker.infer_file("path/to/audio.wav")
-```
+- Loading a pretrained Beat This! checkpoint and running beat/downbeat
+  tracking on an audio buffer or file
+- A native, numpy-only DBN bar-tracking postprocessor as the default,
+  with upstream's original "minimal" peak-picker still selectable
+- Explicit `BeatThisTracker` lifecycle and upstream's original stateless
+  inference classes
+- Checkpoint download and caching, sha256-verified
 
-Same `load()/infer()/release()/close()/status/cache_info()` + context-manager
-surface as
-[`rosvot-infer`](https://github.com/openmirlab/rosvot-infer)'s
-`RosvotTranscriptionSession`, so any serving layer that has to load lazily
-and hand memory back on demand can drive it without reaching inside. `infer()`/
-`infer_file()` return `(beats, downbeats)`, each an array of times in
-seconds; pass `dbn=False` to select upstream's original "minimal"
-peak-picker instead.
+**Out of scope, forever**
+
+- Training or fine-tuning -- that lives upstream only, in `CPJKU/beat_this`
+- Changing model architecture or pretrained weights -- this package
+  preserves the original research unmodified
+- Bundling checkpoints in git
 
 ## Install
 
@@ -119,6 +112,38 @@ File2File()("path/to/audio.wav", "path/to/audio.beats")
 upstream's original stateless classes (`checkpoint_path`/`device` resolved
 per call, no persistent lifecycle) -- use `BeatThisTracker` instead when a
 long-lived process should load the model once and run `infer()` many times.
+
+## Native DBN bar-tracking, not a madmom dependency
+
+Making the DBN the default meant this package could not add a runtime
+dependency on the real `madmom` -- an old, hard-to-install Cython package
+that most modern inference environments don't carry. Instead,
+`beat_this_infer.bar_tracking` is a self-contained, **numpy-only** port of
+madmom's bar-tracking DBN (Böck et al.), verified bit-identical to
+`madmom-infer`'s own numpy reimplementation. It even avoids `scipy.sparse`
+for its transition-matrix construction (see
+`bar_tracking/hmm.py::TransitionModel.make_sparse`'s hand-rolled CSR
+builder, pinned against real scipy in `tests/test_make_sparse.py`, which
+stays a dev-only dependency). `import beat_this_infer` never pulls in
+`madmom` or `scipy` -- see `tests/test_import.py`.
+
+### Explicit lifecycle
+
+```python
+from beat_this_infer import BeatThisTracker
+
+with BeatThisTracker(checkpoint="final0", device="auto") as tracker:
+    beats, downbeats = tracker.infer_file("path/to/audio.wav")
+```
+
+Same `load()/infer()/release()/close()/status/cache_info()` + context-manager
+surface as
+[`rosvot-infer`](https://github.com/openmirlab/rosvot-infer)'s
+`RosvotTranscriptionSession`, so any serving layer that has to load lazily
+and hand memory back on demand can drive it without reaching inside. `infer()`/
+`infer_file()` return `(beats, downbeats)`, each an array of times in
+seconds; pass `dbn=False` to select upstream's original "minimal"
+peak-picker instead.
 
 ## Device support
 
@@ -159,25 +184,6 @@ point, so this is the only independent corroboration available; see NOTICE
 for the full rationale). `download.py` refuses to fetch a checkpoint whose
 sha256 is not recorded here.
 
-## Scope
-
-**In scope**
-
-- Loading a pretrained Beat This! checkpoint and running beat/downbeat
-  tracking on an audio buffer or file
-- A native, numpy-only DBN bar-tracking postprocessor as the default,
-  with upstream's original "minimal" peak-picker still selectable
-- Explicit `BeatThisTracker` lifecycle and upstream's original stateless
-  inference classes
-- Checkpoint download and caching, sha256-verified
-
-**Out of scope, forever**
-
-- Training or fine-tuning -- that lives upstream only, in `CPJKU/beat_this`
-- Changing model architecture or pretrained weights -- this package
-  preserves the original research unmodified
-- Bundling checkpoints in git
-
 ## Architecture (module layout)
 
 ```
@@ -201,6 +207,12 @@ src/beat_this_infer/
   config/
     checkpoints.toml                  -- artifact URLs/hashes
 ```
+
+## What this project will NEVER bundle
+
+Pretrained checkpoints remain at the authors' Nextcloud host and are downloaded to a
+verified local cache on first use. Training, fine-tuning, and evaluation datasets stay
+outside this inference package.
 
 ## Development
 
@@ -241,4 +253,5 @@ third-party dependency list.
 ## Support
 
 For issues and questions:
+
 - **GitHub Issues**: [github.com/openmirlab/beat-this-infer/issues](https://github.com/openmirlab/beat-this-infer/issues)

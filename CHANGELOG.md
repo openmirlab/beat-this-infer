@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Documentation
+- Put features and scope before installation, with the DBN implementation detail after the quick start.
 - Put original research credit before usage details and document the
   current private source installation.
 
