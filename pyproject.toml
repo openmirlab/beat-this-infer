@@ -44,6 +44,8 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
+# Repository-only ONNX export and parity checks; never runtime dependencies.
+onnx = ["onnx>=1.19.1", "onnxruntime>=1.23.2"]
 dev = [
     "pytest>=8.3",
     "ruff>=0.6",

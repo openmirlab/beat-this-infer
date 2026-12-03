@@ -238,6 +238,44 @@ compared on every runner; exact frame logits are checked only on the recorded
 Torch/CPU profile. See [fixture provenance](tests/fixtures/beat_this_real/README.md)
 for capture sources and the regeneration command.
 
+### Verified browser ONNX export
+
+The repository-only exporter produces opset-17 FP32 graphs for `small0` and
+`final0`. ONNX dependencies are optional tooling, never Python runtime dependencies:
+
+```bash
+uv sync --extra dev --extra onnx
+uv run python tools/export_onnx.py /tmp/beat-this-onnx-release small0 final0
+uv run pytest tests/test_onnx_export.py -q -m weights -o addopts=''
+```
+
+Choose a new output directory for each export; existing directories are immutable.
+Both profiles and `verification.json` appear together only after all checks pass.
+Failures remove staging output, preserving any earlier accepted export. Checkpoints
+come from the package's SHA-256-pinned resolver; even explicit checkpoint overrides
+must match the selected profile's hash.
+
+The input is `spect`, float32 `[batch, frames, 128]`, with dynamic batch/frame
+counts. Outputs are `beat`, then `downbeat`, each float32 `[batch, frames]`
+**logits**. The log-mel frontend remains outside the graph: mono 22050 Hz,
+1024-point FFT, hop 441 (50 frames/s), 128 Slaney mel bins from 30 to 11000 Hz,
+magnitude normalized by frame length, then `log1p(1000 * mel)`; see the unchanged
+`LogMelSpect` implementation. Output logits are not calibrated probabilities.
+
+Each graph is compared against a separately loaded, unpatched PyTorch model on
+the generated groove, its six-second crop and a two-item batch. Maximum absolute
+logit difference must be at most `1e-3`; beat **and downbeat** times from the same
+unchanged `Postprocessor(type="minimal", fps=50)` must be identical and beats
+must be nonempty. The ordinary package's DBN default is unchanged.
+
+The only export-copy rewrite is `PartialFTTransformer.forward`'s `b = len(x)`
+to `b = x.shape[0]`: legacy tracing otherwise freezes batch size despite the
+dynamic-axis annotation. No arithmetic or global class is modified; the fresh
+reference keeps its original method. This and tool versions may change ONNX bytes
+from older conversions. The receipt records exact hashes, source/checkpoint
+revisions, shape/decoder contract and measured comparisons; it is not a new
+model-quality benchmark or a claim that a hosted artifact already exists.
+
 Package version is single-sourced in `src/beat_this_infer/__about__.py` --
 don't hand-edit a version literal in `pyproject.toml` or `__init__.py`
 directly. See [CLAUDE.md](CLAUDE.md) for the full test-layer breakdown and
