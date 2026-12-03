@@ -4,8 +4,8 @@ Guidance for Claude Code (or any agent) working in this repository. Follows
 the openmirlab org constitution (`openmirlab-dev/plugins/openmirlab/CLAUDE.md`,
 checked out alongside this repo -- deliberately not an absolute path).
 
-**Distribution:** this repository is private and the package is not on
-PyPI; README.md documents installation from an authorized source checkout.
+**Distribution:** this repository is public and the package is not on
+PyPI; README.md documents installation from its public source checkout.
 
 ## What this is
 
