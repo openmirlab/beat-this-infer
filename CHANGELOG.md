@@ -14,6 +14,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   current source installation.
 
 ### Added
+- Repository-only native JavaScript browser entry with an injected ONNX Runtime,
+  pinned SHA-256-verified Hugging Face models, PCM frontend, chunk aggregation,
+  minimal peak picking and explicit cancellation/disposal. Source-copy installation
+  needs no package publication or build step; Python's DBN default is unchanged.
 - Repository-only verified ONNX exporters for `small0` and `final0`, with optional
   tooling dependencies, fresh unpatched-PyTorch comparisons, dynamic batch/frame
   checks and identical nonempty minimal beat/downbeat times. Failed verification
