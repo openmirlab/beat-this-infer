@@ -64,9 +64,29 @@ jobs:
       - name: Compare real inference to pinned upstream golden
         run: uv run --python 3.13 pytest -q -m golden -o addopts=''
 
+  onnx-export:
+    name: Verified ONNX exports (3.12)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v4
+        with:
+          enable-cache: true
+      - name: Set up Python 3.12
+        run: uv python install 3.12
+      - name: Cache verified official checkpoints
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/beat-this-infer
+          key: beat-this-onnx-small0-6074be2c-final0-8c328b45
+      - name: Install repository and ONNX tool dependencies
+        run: uv sync --extra dev --extra onnx --python 3.12
+      - name: Compare real ONNX exports with unpatched PyTorch
+        run: uv run --python 3.12 pytest tests/test_onnx_export.py -q -m weights -o addopts=''
+
   build:
     name: Wheel-from-sdist smoke test
-    needs: [test, real-golden]
+    needs: [test, real-golden, onnx-export]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4

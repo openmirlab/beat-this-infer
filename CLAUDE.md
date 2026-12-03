@@ -90,3 +90,24 @@ git-tracked; `src/beat_this_infer/config/checkpoints.toml` is the single
 source of truth for the checkpoint sha256/size table (NOTICE points at it
 rather than duplicating it) -- see README's "Checkpoints" section for the
 cache/override contract.
+
+
+## Verified ONNX artifact tooling
+
+`tools/export_onnx.py` owns repository-only conversion and verification. Install
+`--extra onnx --extra dev`, then run the documented export and
+`uv run pytest tests/test_onnx_export.py -q -m weights -o addopts=''`.
+Keep ONNX/ONNX Runtime out of core dependencies and do not ship export fixtures or
+model binaries inside the runtime wheel. The export transaction publishes a new
+output directory only after both requested profiles pass; never bypass the
+unpatched-reference logit and nonempty peak-time gates.
+
+The only local export rewrite replaces `PartialFTTransformer.forward`'s
+`b = len(x)` with `b = x.shape[0]` on export instances, preserving dynamic batch
+under legacy tracing. Do not patch the class or runtime model source; a separately
+loaded unpatched model is the reference. The fixture comparisons preserve beat
+and downbeat times from the unchanged minimal picker at 50 fps. They do not
+change this package's DBN default or replace its independent DBN golden tests.
+Graph contract, output order and deployment-relevant frontend parameters are in
+README.md. Publication requires the verified hashes, provenance, MIT license,
+citation and upstream training-data note; producing files is not publication.

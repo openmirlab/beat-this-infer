@@ -13,6 +13,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   current private source installation.
 
 ### Added
+- Repository-only verified ONNX exporters for `small0` and `final0`, with optional
+  tooling dependencies, fresh unpatched-PyTorch comparisons, dynamic batch/frame
+  checks and identical nonempty minimal beat/downbeat times. Failed verification
+  never publishes a partial export directory. The sole export-copy shape rewrite
+  preserves batch size under legacy tracing; runtime inference and DBN are unchanged.
 - Committed a real `final0` checkpoint regression fixture captured from the
   pinned upstream implementation on a generated drum/bass groove. The CI
   golden job SHA-verifies official weights, compares minimal and DBN
