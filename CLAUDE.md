@@ -111,3 +111,25 @@ change this package's DBN default or replace its independent DBN golden tests.
 Graph contract, output order and deployment-relevant frontend parameters are in
 README.md. Publication requires the verified hashes, provenance, MIT license,
 citation and upstream training-data note; producing files is not publication.
+
+
+## Repository-only JavaScript entry
+
+`js/index.js` is native browser ESM, with declarations in `js/index.d.ts`.
+It owns the complete mono-22050-Hz PCM frontend, chunking and minimal picker;
+hosts decode/downmix/resample and inject ONNX Runtime. No npm publication, build
+step, production dependency or Python-wheel JS bundling is required. Follow
+`js/README.md` for source-copy installation and ORT/WASM asset setup.
+
+Keep `js/models.js` pinned to immutable Hugging Face revisions and SHA-256 hashes.
+Verify downloaded bytes before creating a session; alternate URLs need explicit
+hashes. Preserve input/output names, six-frame borders and `keep_first`, and
+retain native minimal times without consumer-specific clamping. JS minimal is
+not the native Python DBN; do not change or imply parity with the DBN default.
+
+Run `node --test js/tests/*.test.js` for lifecycle, integrity and cancellation.
+Real-model browser verification additionally needs fresh unpatched Python PCM
+references for both profiles on short music and music longer than 30 seconds;
+`tools/js_reference_fixtures.py` prepares these. Keep all generated PCM/model
+binaries out of Git. Numeric source provenance and MIT notices belong with
+copied modules in `js/THIRD_PARTY_NOTICES.md`.

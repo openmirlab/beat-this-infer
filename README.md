@@ -113,6 +113,18 @@ upstream's original stateless classes (`checkpoint_path`/`device` resolved
 per call, no persistent lifecycle) -- use `BeatThisTracker` instead when a
 long-lived process should load the model once and run `infer()` many times.
 
+## Browser JavaScript
+
+Use the repository's [native JavaScript entry](js/README.md) without publishing
+or installing a Beat This! npm package: clone a reviewed source commit, copy
+`js/` modules into your application, and inject your `onnxruntime-web` runtime.
+`createBeatThis({ ort })` accepts mono 22050 Hz `Float32Array` PCM and returns
+beat/downbeat times plus 50 Hz logits. It downloads SHA-256-verified ONNX from
+[pinned openmirlab Hugging Face artifacts](https://huggingface.co/openmirlab/beat-this-onnx).
+The JS path uses the upstream **minimal** peak picker; Python retains its native
+DBN default. The browser host owns decoding, downmixing and resampling.
+See the linked guide for installation, WASM assets, lifecycle and cancellation.
+
 ## Native DBN bar-tracking, not a madmom dependency
 
 Making the DBN the default meant this package could not add a runtime
