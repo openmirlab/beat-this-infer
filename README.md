@@ -83,8 +83,8 @@ using the authors' BibTeX:
 
 ## Install
 
-This private package is not on PyPI. With repository access, install it
-from source in a Python 3.10+ environment:
+This repository is public; the package is not on PyPI. Install it from
+source in a Python 3.10+ environment:
 
 ```bash
 git clone https://github.com/openmirlab/beat-this-infer.git

@@ -8,9 +8,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Documentation
+- Document public GitHub source access after the repository visibility change; PyPI distribution remains unavailable.
 - Put features and scope before installation, with the DBN implementation detail after the quick start.
 - Put original research credit before usage details and document the
-  current private source installation.
+  current source installation.
 
 ### Added
 - Repository-only verified ONNX exporters for `small0` and `final0`, with optional
