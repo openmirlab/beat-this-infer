@@ -11,15 +11,16 @@ downmixing, resampling and its ONNX Runtime installation. The JS default remains
 
 ```sh
 git clone https://github.com/openmirlab/beat-this-infer.git
-# For a reproducible application, check out your reviewed full source commit:
-git -C beat-this-infer checkout <reviewed-full-source-commit>
+# Verified DBN-capable runtime source; record this revision with your vendored copy:
+git -C beat-this-infer checkout dac486b75173538e9eca0f91f85e28abfeddf8ad
 mkdir -p public/vendor/beat-this
 cp beat-this-infer/js/*.js beat-this-infer/js/*.d.ts \
-  beat-this-infer/js/THIRD_PARTY_NOTICES.md public/vendor/beat-this/
+  beat-this-infer/js/THIRD_PARTY_NOTICES.md beat-this-infer/LICENSE public/vendor/beat-this/
 ```
 
-Replace the commit placeholder with the source revision you reviewed. Copy the
-whole set of `.js` files together: `index.js` imports its sibling modules. Retain
+The pin selects verified runtime source; later documentation-only commits need
+not change your runtime pin. Copy the whole set of `.js` files together:
+`index.js` imports its sibling modules. Retain
 `THIRD_PARTY_NOTICES.md` and the repository MIT LICENSE with redistributed code.
 The JS source is repository-only and is not installed by the Python wheel.
 
@@ -49,7 +50,7 @@ const tracker = createBeatThis({ ort, model: 'small0', postprocessing: 'minimal'
 
 // Decode, downmix and resample upstream; preserve this buffer until analyze ends.
 // pcm22050 is a nonempty Float32Array of finite mono samples at SAMPLE_RATE=22050.
-async function analyzeTrack(pcm22050, signal) {
+export async function analyzeTrack(pcm22050, signal) {
   const result = await tracker.analyze(pcm22050, {
     signal,
     postprocessing: 'dbn', // Per-call override; omitting it uses the tracker option.
@@ -60,9 +61,9 @@ async function analyzeTrack(pcm22050, signal) {
   return result;
 }
 
-// Reuse tracker for subsequent tracks. When idle, release its ORT session:
-await tracker.dispose();
-// A later analyze call downloads/verifies and creates a fresh session.
+// Call analyzeTrack(pcm22050, signal) with real decoded music. When idle:
+export async function disposeTracker() { await tracker.dispose(); }
+// A later analyzeTrack call downloads/verifies and creates a fresh session.
 console.log(MODELS.small0.url, MODELS.small0.sha256);
 ```
 
@@ -132,7 +133,8 @@ invariants and two exact madmom logit/time goldens. Entry tests verify the defau
 both override directions, invalid-option refusal and unchanged logits. Native
 Python DBN and real-model browser comparisons remain separate numerical gates.
 
-Prepare the native references from a source checkout with its Python environment:
+Run the following verification commands from the repository root, not `js/`.
+Prepare native references with the source checkout's Python environment:
 
 ```sh
 uv run --project . python tools/js_reference_fixtures.py /tmp/beat-fixtures.json

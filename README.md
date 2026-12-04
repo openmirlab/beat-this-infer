@@ -21,12 +21,13 @@ simple "minimal" peak-picker, with the DBN available only as an opt-in
 `beat-this-infer` reprovides the inference path as a modern,
 `uv`/hatchling-managed package -- and flips that one default. Measured
 during development, the "minimal" peak-picker over-triggers downbeats
-badly (40 downbeats detected for 80 actual beats on a 64s track; 10
-downbeats for 12 beats on a 6s clip) whenever the raw downbeat activations
-are the least bit noisy, while routing the exact same activations through
-the DBN yields a clean, correct bar structure. So here, `dbn=True` is the
-default -- the accurate beat detector, with the postprocessor that actually
-produces usable bar positions.
+on selected clips (40 downbeats detected for 80 actual beats on a 64s track;
+10 downbeats for 12 beats on a 6s clip). Routing those same activations through
+the DBN gives steadier bars. The Python entry therefore defaults to `dbn=True`.
+These observations support
+that default, not a guarantee of correct bars on every recording. The browser
+entry offers the same DBN while retaining its shipped minimal default for
+compatibility; see [Browser JavaScript](#browser-javascript).
 
 Python 3.10 installs `tomli` for the checkpoint catalog's TOML parser;
 Python 3.11+ uses the standard-library `tomllib`.
@@ -59,7 +60,8 @@ using the authors' BibTeX:
 ## Features
 
 - Beat and downbeat inference from an audio file or buffer with the original Beat This! model.
-- Native NumPy DBN bar tracking by default, with the upstream minimal peak picker available.
+- Native NumPy DBN by default in Python; browser JS offers minimal (default) or DBN.
+- Source-installed browser ESM with verified Hugging Face ONNX downloads, no wrapper npm package.
 - Reusable `BeatThisTracker` lifecycle and verified, cached author checkpoints.
 
 ## Scope
@@ -68,10 +70,10 @@ using the authors' BibTeX:
 
 - Loading a pretrained Beat This! checkpoint and running beat/downbeat
   tracking on an audio buffer or file
-- A native, numpy-only DBN bar-tracking postprocessor as the default,
-  with upstream's original "minimal" peak-picker still selectable
-- Explicit `BeatThisTracker` lifecycle and upstream's original stateless
-  inference classes
+- A native, numpy-only DBN as the Python default, with minimal still selectable
+- Browser inference from canonical mono 22050 Hz PCM, with caller-owned ONNX Runtime
+  and either minimal or DBN postprocessing
+- Explicit `BeatThisTracker` lifecycle and upstream-compatible inference classes
 - Checkpoint download and caching, sha256-verified
 
 **Out of scope, forever**
@@ -92,6 +94,10 @@ cd beat-this-infer
 python -m pip install .
 ```
 
+For browser JS instead, follow the separate
+[source-copy installation](js/README.md#install-from-source); it needs no Python.
+
+
 ## Quick Start
 
 ```python
@@ -109,9 +115,10 @@ File2File()("path/to/audio.wav", "path/to/audio.beats")
 ```
 
 `File2Beats`/`File2File`/`Audio2Beats`/`Audio2Frames`/`Spect2Frames` are
-upstream's original stateless classes (`checkpoint_path`/`device` resolved
-per call, no persistent lifecycle) -- use `BeatThisTracker` instead when a
-long-lived process should load the model once and run `infer()` many times.
+compatible classes. They load their model at construction and reuse it on
+subsequent calls to that instance. `BeatThisTracker` adds explicit
+`load()` / `release()` / `close()` and status/cache inspection; use it when
+a long-lived process needs to manage model ownership and memory.
 
 ## Browser JavaScript
 
@@ -158,12 +165,13 @@ surface as
 `RosvotTranscriptionSession`, so any serving layer that has to load lazily
 and hand memory back on demand can drive it without reaching inside. `infer()`/
 `infer_file()` return `(beats, downbeats)`, each an array of times in
-seconds; pass `dbn=False` to select upstream's original "minimal"
-peak-picker instead.
+seconds. Select the postprocessor at construction with
+`BeatThisTracker(dbn=False)` for minimal; `infer()` and `infer_file()` do not
+offer the JS entry's per-call postprocessing override.
 
 ## Device support
 
-`device` accepts `None`/`"auto"` (CUDA if available, else CPU), `"cpu"`,
+`BeatThisTracker(device=...)` accepts `None`/`"auto"` (CUDA if available, else CPU), `"cpu"`,
 `"cuda"`, or `"cuda:N"`; a malformed or explicitly requested but
 unavailable device raises immediately (`RuntimeError`/`ValueError`) rather
 than silently falling back or failing deep inside the first forward pass --
@@ -171,7 +179,9 @@ see `src/beat_this_infer/devices.py`. `"mps"` is rejected outright with a
 `ValueError` -- Apple MLX/MPS backends are permanently out of scope for
 this project (org canon art. 4b). The test suite (offline, no checkpoint)
 exercises this resolution logic on CPU; CUDA wiring is code-complete but
-not exercised in this environment.
+not exercised in this environment. The compatible `File2Beats` / `Audio2Frames`
+classes take an explicit Torch device such as `"cpu"` or `"cuda:0"`; use the
+tracker for `"auto"` selection.
 
 ## Checkpoints
 
@@ -226,9 +236,12 @@ src/beat_this_infer/
 
 ## What this project will NEVER bundle
 
-Pretrained checkpoints remain at the authors' Nextcloud host and are downloaded to a
-verified local cache on first use. Training, fine-tuning, and evaluation datasets stay
-outside this inference package.
+Original Python checkpoints are downloaded from the authors' Nextcloud host to a
+verified local cache. Separately hosted derived ONNX artifacts live under
+[openmirlab/beat-this-onnx](https://huggingface.co/openmirlab/beat-this-onnx); the JS
+entry pins their revisions and SHA256 hashes. Neither checkpoint nor ONNX binaries
+are bundled in the JS source or Python distribution. Training, fine-tuning and
+evaluation datasets stay outside this inference package.
 
 ## Development
 
@@ -290,7 +303,9 @@ dynamic-axis annotation. No arithmetic or global class is modified; the fresh
 reference keeps its original method. This and tool versions may change ONNX bytes
 from older conversions. The receipt records exact hashes, source/checkpoint
 revisions, shape/decoder contract and measured comparisons; it is not a new
-model-quality benchmark or a claim that a hosted artifact already exists.
+model-quality benchmark. The published browser artifacts are already available
+in [openmirlab/beat-this-onnx](https://huggingface.co/openmirlab/beat-this-onnx);
+[`js/models.js`](js/models.js) owns their immutable URLs and checksums.
 
 Package version is single-sourced in `src/beat_this_infer/__about__.py` --
 don't hand-edit a version literal in `pyproject.toml` or `__init__.py`

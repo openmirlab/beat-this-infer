@@ -1,8 +1,9 @@
 # beat-this-infer -- CLAUDE.md
 
 Guidance for Claude Code (or any agent) working in this repository. Follows
-the openmirlab org constitution (`openmirlab-dev/plugins/openmirlab/CLAUDE.md`,
-checked out alongside this repo -- deliberately not an absolute path).
+the organization constitution in the selected workspace's installed
+`openmirlab-dev` maintainer method. The retired sibling orchestration repository
+is not required.
 
 **Distribution:** this repository is public and the package is not on
 PyPI; README.md documents installation from its public source checkout.
@@ -13,7 +14,7 @@ PyPI; README.md documents installation from its public source checkout.
 [CPJKU/beat_this](https://github.com/CPJKU/beat_this) (Foscarin, Schlüter,
 Widmer, ISMIR 2024) for beat/downbeat tracking. Public surface:
 `BeatThisTracker` (`session.py`, explicit lifecycle) and upstream's original
-stateless `Audio2Beats`/`File2Beats`/`Spect2Frames`/`File2File` classes
+compatible `Audio2Beats`/`File2Beats`/`Spect2Frames`/`File2File` classes
 (`inference.py`). See README.md for the full API, install, and scope.
 The checkpoint catalog imports `tomllib` on Python 3.11+ and the declared
 `tomli` runtime fallback on Python 3.10.
@@ -152,3 +153,8 @@ Regenerate the committed short native DBN logit/time regression fixture with:
 `uv run --project . python tools/js_reference_fixtures.py /tmp/beat-fixtures.json --dbn-fixture js/tests/fixtures/beat-this-native-dbn.json`.
 Add `--long-seconds 300` for the measured long browser case. Keep PCM JSON outside
 Git; the compact regression fixture retains logits, times and provenance only.
+
+The compatible classes load at construction and reuse that model; they are not
+stateless per-call loaders. `BeatThisTracker` owns the explicit lifecycle and
+auto-device resolution. Its DBN choice is a constructor option; JS additionally
+supports per-call overrides. Keep these distinctions explicit in both READMEs.
