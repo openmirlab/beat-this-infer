@@ -10,8 +10,8 @@ Copyright (c) 2026 audiorective
 The model and reference algorithms are Beat This! by Francesco Foscarin,
 Jan Schlüter and Gerhard Widmer, Institute of Computational Perception,
 Johannes Kepler University Linz. See the repository LICENSE and README citation.
-This entry uses the upstream minimal peak picker; the native Python package's
-DBN default is unchanged and is not implemented by this JS entry.
+This entry offers the upstream minimal peak picker and native DBN decoding;
+the JavaScript minimal default and native Python DBN default are unchanged.
 
 MIT License
 
@@ -32,3 +32,55 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+
+
+## DBN postprocessor
+
+`dbn.js` ports audiorective's TypeScript implementation at commit
+`f7f160c7e6f459564b00b67c32288a891e6c4ed3` (MIT; notice above),
+which follows madmom's bar-state/transition/observation models, Viterbi decoder
+and downbeat tracking. The numeric operations and compressed back-pointer
+strategy are preserved; TypeScript annotations were removed and the shared
+frame-rate import uses this repository's ESM module. Tests/rounded logit goldens
+were ported from the same audiorective commit. They contain no audio recording.
+
+Source: https://github.com/rytho-ai/audiorective/blob/f7f160c7e6f459564b00b67c32288a891e6c4ed3/packages/analysis/src/beat-this/dbn.ts
+
+madmom source: https://github.com/CPJKU/madmom/tree/27f032e8947204902c675e5e341a3faf5dc86dae
+
+The port's original header credits Copyright (c) 2012-2016 Department of
+Computational Perception, Johannes Kepler University, Linz, Austria, and Austrian
+Research Institute for Artificial Intelligence (OFAI). Its BSD-3 shorthand differs
+from that pinned madmom LICENSE: the actual source-code notice has **two** BSD
+clauses and is reproduced verbatim below. No third clause has been invented.
+madmom's CC BY-NC-SA model/data files are not used or distributed by this entry.
+
+Citation: Sebastian Böck, Florian Krebs and Gerhard Widmer,
+"Joint Beat and Downbeat Tracking with Recurrent Neural Networks", ISMIR 2016.
+
+### madmom source-code license (verbatim)
+
+Copyright (c) 2012-2014 Department of Computational Perception,
+Johannes Kepler University, Linz, Austria and Austrian Research Institute for
+Artificial Intelligence (OFAI), Vienna, Austria.
+All rights reserved.
+
+Redistribution and use in source and binary forms, with or without
+modification, are permitted provided that the following conditions are met:
+
+1. Redistributions of source code must retain the above copyright notice, this
+   list of conditions and the following disclaimer.
+2. Redistributions in binary form must reproduce the above copyright notice,
+   this list of conditions and the following disclaimer in the documentation
+   and/or other materials provided with the distribution.
+
+THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS" AND
+ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE IMPLIED
+WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE
+DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT OWNER OR CONTRIBUTORS BE LIABLE FOR
+ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES
+(INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES;
+LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND
+ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
+(INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
+SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.

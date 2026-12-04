@@ -116,7 +116,7 @@ citation and upstream training-data note; producing files is not publication.
 ## Repository-only JavaScript entry
 
 `js/index.js` is native browser ESM, with declarations in `js/index.d.ts`.
-It owns the complete mono-22050-Hz PCM frontend, chunking and minimal picker;
+It owns the complete mono-22050-Hz PCM frontend, chunking, minimal picker and DBN;
 hosts decode/downmix/resample and inject ONNX Runtime. No npm publication, build
 step, production dependency or Python-wheel JS bundling is required. Follow
 `js/README.md` for source-copy installation and ORT/WASM asset setup.
@@ -124,12 +124,31 @@ step, production dependency or Python-wheel JS bundling is required. Follow
 Keep `js/models.js` pinned to immutable Hugging Face revisions and SHA-256 hashes.
 Verify downloaded bytes before creating a session; alternate URLs need explicit
 hashes. Preserve input/output names, six-frame borders and `keep_first`, and
-retain native minimal times without consumer-specific clamping. JS minimal is
-not the native Python DBN; do not change or imply parity with the DBN default.
+retain native times without consumer-specific clamping. JS defaults to minimal
+for compatibility; Python defaults to DBN. `postprocessing: 'minimal' | 'dbn'`
+is selected at construction with a per-call override. Validate the choice before
+model work and preserve logits regardless of the selected postprocessor.
+
+`js/dbn.js` faithfully ports audiorective's DBN at
+`f7f160c7e6f459564b00b67c32288a891e6c4ed3`, with the shared 50 Hz owner in
+`js/mel.js`; do not alter native Python `bar_tracking/`. Preserve its float64
+input formula, half-even rounding, state ordering and compressed back-pointers.
+Keep the exact madmom goldens and deterministic synthetic regressions. For a DBN
+change, additionally compare the same logits against native Python DBN, then
+complete PCM-to-result browser output and long-input timing. No general music
+accuracy claim follows from fixture parity. The synchronous Viterbi cannot be
+interrupted mid-computation; check cancellation before and after it.
 
 Run `node --test js/tests/*.test.js` for lifecycle, integrity and cancellation.
 Real-model browser verification additionally needs fresh unpatched Python PCM
 references for both profiles on short music and music longer than 30 seconds;
 `tools/js_reference_fixtures.py` prepares these. Keep all generated PCM/model
 binaries out of Git. Numeric source provenance and MIT notices belong with
-copied modules in `js/THIRD_PARTY_NOTICES.md`.
+copied modules in `js/THIRD_PARTY_NOTICES.md`. The pinned madmom LICENSE contains
+the BSD two-clause code notice, despite the source port's old BSD-3 label; retain
+the verified notice verbatim. No madmom model/data files are used or distributed.
+
+Regenerate the committed short native DBN logit/time regression fixture with:
+`uv run --project . python tools/js_reference_fixtures.py /tmp/beat-fixtures.json --dbn-fixture js/tests/fixtures/beat-this-native-dbn.json`.
+Add `--long-seconds 300` for the measured long browser case. Keep PCM JSON outside
+Git; the compact regression fixture retains logits, times and provenance only.

@@ -2,9 +2,10 @@
 
 This directory is a native ES module: no build step and no published npm package.
 It owns the 22050 Hz PCM-to-log-mel frontend, chunking, verified ONNX loading and
-minimal peak picking. The host owns file decoding, downmixing, resampling and its
-ONNX Runtime installation. Python's native DBN default remains unchanged; this
-entry does **not** implement DBN and can produce different bar/downbeat positions.
+minimal peak picking or native DBN decoding. The host owns file decoding,
+downmixing, resampling and its ONNX Runtime installation. The JS default remains
+**minimal** for compatibility; Python's native default remains **DBN**. Select
+`postprocessing: 'dbn'` explicitly for the native beat/bar tracker.
 
 ## Install from source
 
@@ -44,16 +45,17 @@ import { createBeatThis, MODELS, SAMPLE_RATE } from '/vendor/beat-this/index.js'
 
 ort.env.wasm.wasmPaths = '/vendor/ort/';
 ort.env.wasm.numThreads = 1; // Also works without cross-origin isolation.
-const tracker = createBeatThis({ ort, model: 'small0' });
+const tracker = createBeatThis({ ort, model: 'small0', postprocessing: 'minimal' });
 
 // Decode, downmix and resample upstream; preserve this buffer until analyze ends.
 // pcm22050 is a nonempty Float32Array of finite mono samples at SAMPLE_RATE=22050.
 async function analyzeTrack(pcm22050, signal) {
   const result = await tracker.analyze(pcm22050, {
     signal,
+    postprocessing: 'dbn', // Per-call override; omitting it uses the tracker option.
     onProgress: ({ stage, fraction }) => console.log(stage, fraction),
   });
-  console.log(result.beats, result.downbeats); // Seconds, native minimal picker.
+  console.log(result.beats, result.downbeats); // Seconds, selected postprocessor.
   console.log(result.beatLogits, result.downbeatLogits); // One value per 50 Hz frame.
   return result;
 }
@@ -71,6 +73,26 @@ no option to disable verification. A host-owned `fetch` can supply caching,
 authentication or a mirror; failed acquisition can be retried on the same tracker.
 Web Crypto is required (HTTPS or localhost).
 
+## Postprocessing
+
+`postprocessing` accepts `'minimal' | 'dbn'` at construction and per analysis.
+A per-call value wins for that call only. An omitted choice preserves the shipped
+minimal behavior; no existing caller silently switches to DBN. Invalid values
+reject before model acquisition or inference. The selection changes only `beats`
+and `downbeats`; returned logits, model downloads and tensor contracts are unchanged.
+
+The DBN is a pure-JS port of the native probabilistic beat/bar tracker, with no
+extra dependency, WASM module or DOM usage; it runs in a Worker. It uses bars of
+3 or 4 beats, 55–215 BPM, 50 fps, transition lambda 100, observation lambda 16,
+threshold 0.05, correction enabled and the same tempo grid selected with 60 tempi.
+The native float64 sigmoid/epsilon/beat-minus-downbeat steps are preserved.
+It can stabilize bars and fill missing beats; it does not guarantee musical
+accuracy. As in madmom, a sparse 100 BPM pulse can be read as 200 BPM.
+
+The standalone `dbn.js` module has declarations in `dbn.d.ts` for comparing
+finite, equal-length 50 Hz logit arrays. Its source and license are documented in
+[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md); no madmom models are used.
+
 The injected ORT session consumes `spect: float32[1, frames, 128]` and returns
 `beat`, then `downbeat`, each `float32[1, frames]`. This entry builds that frontend
 from PCM using FFT1024, hop441, periodic Hann, centered reflect padding,
@@ -86,6 +108,10 @@ an in-flight ORT run (the ORT run itself cannot be interrupted). Input and outpu
 tensors are disposed even when inference fails or is aborted. The session remains
 reusable until disposed. Progress stages are `model`, `spectrogram`, `inference`;
 `fraction` is stage-local in `[0,1]` and model download reports its start/end.
+Abort is also checked immediately before and after postprocessing. DBN decoding
+is synchronous: a cancellation message on the same Worker waits until it finishes;
+it cannot interrupt the Viterbi computation. Run analysis in a Worker to keep the
+main UI responsive.
 
 ## Verification
 
@@ -101,11 +127,18 @@ unpatched Python `Audio2Frames` and the native minimal picker for both profiles.
 The repository tool `tools/js_reference_fixtures.py` prepares those references;
 mock-session tests alone do not establish model parity. See
 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for reference-code provenance.
+DBN tests include deterministic pulses, tempo drift, missed beats, silence/noise
+invariants and two exact madmom logit/time goldens. Entry tests verify the default,
+both override directions, invalid-option refusal and unchanged logits. Native
+Python DBN and real-model browser comparisons remain separate numerical gates.
 
 Prepare the native references from a source checkout with its Python environment:
 
 ```sh
 uv run --project . python tools/js_reference_fixtures.py /tmp/beat-fixtures.json
+# Regenerate the compact native DBN fixture and add a five-minute browser case:
+uv run --project . python tools/js_reference_fixtures.py /tmp/beat-fixtures.json \
+  --long-seconds 300 --dbn-fixture js/tests/fixtures/beat-this-native-dbn.json
 ```
 
 On 2026-12-04, an independent Chromium 150 consumer with ORT-web 1.23.2 WASM
@@ -113,3 +146,19 @@ compared complete PCM-to-result runs at 6, 12 and 36 seconds for both profiles.
 Maximum logit error was `8.0108642578125e-5` (gate `1e-3`); all nonempty beat
 and downbeat times matched the native minimal picker exactly. This is fixture
 parity, not an accuracy guarantee for all recordings or a DBN comparison.
+
+The subsequent DBN verification on 2026-12-04 passed 27 offline JS tests,
+including both exact madmom goldens and six fresh native Python DBN comparisons.
+Chromium 150 / ORT-web 1.23.2 WASM also matched native DBN beat/downbeat times
+exactly on complete PCM-to-result runs at 6/12/36/**300** seconds for both
+small0 and final0 (eight cases, maximum timing difference **0 ms**). Switching
+postprocessors preserved the logits. Maximum browser/PyTorch logit error across
+all eight cases was `8.726119995117188e-5`, below `1e-3`.
+
+Five warm DBN-only runs on each five-minute input (15,001 frames) had median
+times **380.0 ms** (small0) and **354.6 ms** (final0) on an Intel i5-13600K,
+Chromium 150, WASM inference with one thread. Trial ranges were 353.0–540.1 ms
+and 348.6–386.4 ms. These timings exclude download, frontend and inference;
+they are local fixture measurements, not a device-independent speed promise.
+An actual module Worker also passed complete small0 inference and native DBN
+comparison on the six-second input with the same ORT version and WASM backend.

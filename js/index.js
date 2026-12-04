@@ -1,16 +1,23 @@
 /** Beat This! PCM-to-beat inference, with verified lazy model acquisition.
- * Reads: caller-owned ONNX Runtime/fetch, pinned model metadata, reference DSP.
+ * Reads: caller-owned ONNX Runtime/fetch, pinned model metadata, reference DSP and DBN.
  * No Python, DOM, npm runtime dependency or audiorective types are required.
  */
 import { MODELS } from "./models.js";
 import { CHUNK, FrameAssembler, chunkInput, chunkStarts } from "./frames.js";
 import { MEL_BANDS, MODEL_SAMPLE_RATE, logMelFrames, melFrameCount } from "./mel.js";
 import { beatsFromLogits } from "./peaks.js";
+import { dbnBeatsFromLogits } from "./dbn.js";
 
 export { MODELS } from "./models.js";
 export const SAMPLE_RATE = MODEL_SAMPLE_RATE;
 const nextTask = () => new Promise((resolve) => setTimeout(resolve, 0));
 const checkAbort = (signal) => signal?.throwIfAborted();
+
+function requirePostprocessing(value) {
+  if (value !== "minimal" && value !== "dbn")
+    throw new RangeError("postprocessing must be minimal or dbn");
+  return value;
+}
 
 function requireAudio(audio) {
   if (!(audio instanceof Float32Array) || !audio.length)
@@ -37,6 +44,7 @@ async function verifiedDownload(url, expected, send, signal, report) {
 /** Create a reusable, lazy tracker. The host supplies decoded mono PCM at SAMPLE_RATE. */
 export function createBeatThis(options = {}) {
   const { ort, model = "small0", modelUrl, modelSha256, executionProviders = ["wasm"] } = options;
+  const postprocessing = requirePostprocessing(options.postprocessing === undefined ? "minimal" : options.postprocessing);
   if (!ort?.InferenceSession?.create || typeof ort.Tensor !== "function")
     throw new TypeError("Provide the caller's ONNX Runtime module as ort");
   const selected = MODELS[model];
@@ -74,6 +82,8 @@ export function createBeatThis(options = {}) {
   return {
     async analyze(audio, analyzeOptions = {}) {
       if (busy) throw new Error("Beat This! is busy; await the current operation first");
+      const selectedPostprocessing = requirePostprocessing(
+        analyzeOptions.postprocessing === undefined ? postprocessing : analyzeOptions.postprocessing);
       requireAudio(audio);
       const { signal } = analyzeOptions;
       checkAbort(signal);
@@ -118,7 +128,10 @@ export function createBeatThis(options = {}) {
           await nextTask();
         }
         checkAbort(signal);
-        return { ...beatsFromLogits(assembler.beat, assembler.downbeat),
+        const postprocess = selectedPostprocessing === "dbn" ? dbnBeatsFromLogits : beatsFromLogits;
+        const times = postprocess(assembler.beat, assembler.downbeat);
+        checkAbort(signal);
+        return { ...times,
           beatLogits: assembler.beat, downbeatLogits: assembler.downbeat,
           fps: 50, durationSeconds: audio.length / SAMPLE_RATE };
       } finally {
