@@ -8,12 +8,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Documentation
+- Clarify Python/browser installation, model acquisition, lifecycle and tested source pins in the current README guides.
 - Document public GitHub source access after the repository visibility change; PyPI distribution remains unavailable.
 - Put features and scope before installation, with the DBN implementation detail after the quick start.
 - Put original research credit before usage details and document the
   current source installation.
 
 ### Added
+
 - Optional pure-JS native DBN postprocessing for the browser entry, selected by
   `postprocessing: 'dbn'` at construction or per call (the per-call choice wins).
   The JS default remains `minimal` for compatibility; Python still defaults to
