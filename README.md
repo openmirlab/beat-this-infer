@@ -121,8 +121,12 @@ or installing a Beat This! npm package: clone a reviewed source commit, copy
 `createBeatThis({ ort })` accepts mono 22050 Hz `Float32Array` PCM and returns
 beat/downbeat times plus 50 Hz logits. It downloads SHA-256-verified ONNX from
 [pinned openmirlab Hugging Face artifacts](https://huggingface.co/openmirlab/beat-this-onnx).
-The JS path uses the upstream **minimal** peak picker; Python retains its native
-DBN default. The browser host owns decoding, downmixing and resampling.
+The JS path keeps the upstream **minimal** peak picker as its compatibility
+default and also offers pure-JS native **DBN** beat/bar tracking. Choose
+`createBeatThis({ ort, postprocessing: 'dbn' })`, or override it per call with
+`tracker.analyze(pcm22050, { postprocessing: 'dbn' })`. Per-call selection wins;
+logits are unchanged. Python retains its native DBN default. The browser host
+owns decoding, downmixing and resampling.
 See the linked guide for installation, WASM assets, lifecycle and cancellation.
 
 ## Native DBN bar-tracking, not a madmom dependency
@@ -299,6 +303,8 @@ must not re-derive.
 MIT License -- see [LICENSE](LICENSE) for details. See [NOTICE](NOTICE) for
 the full vendoring breakdown, checkpoint provenance and sha256 table, and
 third-party dependency list.
+The JavaScript DBN includes madmom's BSD source-code notice; retain
+[js/THIRD_PARTY_NOTICES.md](js/THIRD_PARTY_NOTICES.md) with redistributed JS.
 
 ## Support
 

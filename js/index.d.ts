@@ -20,13 +20,18 @@ export interface BeatThisProgress {
   readonly stage: "model" | "spectrogram" | "inference";
   readonly fraction: number;
 }
+export type BeatThisPostprocessing = "minimal" | "dbn";
 export interface BeatThisAnalyzeOptions {
   readonly signal?: AbortSignal;
   readonly onProgress?: (progress: BeatThisProgress) => void;
+  /** Overrides the tracker's postprocessor for this call only. */
+  readonly postprocessing?: BeatThisPostprocessing;
 }
 export interface BeatThisOptions {
   readonly ort: BeatThisOrt;
   readonly model?: "small0" | "final0";
+  /** Defaults to minimal for compatibility; Python's native default is DBN. */
+  readonly postprocessing?: BeatThisPostprocessing;
   readonly modelUrl?: string | URL;
   readonly modelSha256?: string;
   readonly fetch?: typeof fetch;

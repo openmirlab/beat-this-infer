@@ -14,6 +14,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   current source installation.
 
 ### Added
+- Optional pure-JS native DBN postprocessing for the browser entry, selected by
+  `postprocessing: 'dbn'` at construction or per call (the per-call choice wins).
+  The JS default remains `minimal` for compatibility; Python still defaults to
+  DBN. Logits and hosted ONNX files are unchanged. Include exact madmom goldens,
+  synthetic/entry regressions, declarations and the verified madmom BSD notice.
 - Repository-only native JavaScript browser entry with an injected ONNX Runtime,
   pinned SHA-256-verified Hugging Face models, PCM frontend, chunk aggregation,
   minimal peak picking and explicit cancellation/disposal. Source-copy installation

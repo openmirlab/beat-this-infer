@@ -2,6 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { createBeatThis, MODELS, SAMPLE_RATE } from '../index.js';
+import { dbnBeatsFromLogits } from '../dbn.js';
+import { beatsFromLogits } from '../peaks.js';
 
 const bytes = new Uint8Array([1, 2, 3]);
 const sha = createHash('sha256').update(bytes).digest('hex');
@@ -157,4 +159,60 @@ test('invalid output tensors and rejected runs still release owned tensors', asy
   const failing = harness({run: () => {throw new Error('run failed');}});
   await assert.rejects(failing.create().analyze(pcm()), /run failed/);
   assert.equal(failing.state.disposed, 1);
+});
+
+test('postprocessor defaults to minimal; construction and per-call DBN selection preserve logits', async () => {
+  const h = harness(); const original = h.ort.InferenceSession.create;
+  h.ort.InferenceSession.create = async (...args) => {
+    const session = await original(...args), run = session.run;
+    session.run = async (...feeds) => {
+      const out = await run(...feeds);
+      out.beat.data.fill(-8); out.downbeat.data.fill(-8);
+      for (let frame = 16, k = 0; frame < out.beat.data.length - 6; frame += 25, k++) {
+        out.beat.data[frame] = 8;
+        out.downbeat.data[frame] = k % 4 === 0 ? 8 : 0.2;
+      }
+      return out;
+    };
+    return session;
+  };
+  const audio = new Float32Array(22050 * 12);
+  const minimal = h.create(); const dbn = h.create({postprocessing: 'dbn'});
+  const baseline = await minimal.analyze(audio);
+  const expectedMinimal = beatsFromLogits(baseline.beatLogits, baseline.downbeatLogits);
+  const expectedDbn = dbnBeatsFromLogits(baseline.beatLogits, baseline.downbeatLogits);
+  assert.notDeepEqual(expectedMinimal.downbeats, expectedDbn.downbeats);
+  const cases = [
+    [baseline, expectedMinimal],
+    [await dbn.analyze(audio), expectedDbn],
+    [await minimal.analyze(audio, {postprocessing: 'dbn'}), expectedDbn],
+    [await dbn.analyze(audio, {postprocessing: 'minimal'}), expectedMinimal],
+    [await minimal.analyze(audio), expectedMinimal],
+    [await dbn.analyze(audio), expectedDbn],
+  ];
+  for (const [result, expected] of cases) {
+    assert.deepEqual(result.beats, expected.beats);
+    assert.deepEqual(result.downbeats, expected.downbeats);
+    assert.deepEqual(result.beatLogits, baseline.beatLogits);
+    assert.deepEqual(result.downbeatLogits, baseline.downbeatLogits);
+  }
+  assert.equal(h.state.creates, 2);
+  await minimal.dispose(); await dbn.dispose();
+});
+
+test('invalid postprocessing rejects before download or inference and does not poison the tracker', async () => {
+  const h = harness();
+  for (const postprocessing of ['peaks', 'unknown', null, 0])
+    assert.throws(() => h.create({postprocessing}), /postprocessing/);
+  const tracker = h.create();
+  for (const postprocessing of ['peaks', 'unknown', null, 0])
+    await assert.rejects(tracker.analyze(pcm(), {postprocessing}), /postprocessing/);
+  assert.equal(h.state.fetches, 0); assert.equal(h.state.runs, 0);
+  await tracker.analyze(pcm());
+  const runs = h.state.runs;
+  await assert.rejects(tracker.analyze(pcm(), {postprocessing: 'bad'}), /postprocessing/);
+  assert.equal(h.state.runs, runs);
+  await tracker.analyze(pcm(), {postprocessing: 'dbn'});
+  assert.equal(h.state.creates, 1);
+  await tracker.dispose();
 });
